@@ -1,0 +1,35 @@
+# Development environment for rocloud-rain (WSL / Linux).
+#   conda env create -f environment.yml
+#   conda activate rocloud-rain
+#   pip install -e ".[dev]"
+# Exact versions used for the submitted article are exported to environment.lock.yml.
+name: rocloud-rain
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  # numerical core
+  - numpy
+  - pandas>=2
+  - scipy
+  - xarray
+  - dask
+  - netcdf4
+  # geometry and geodesy
+  - pyproj
+  - shapely>=2
+  - geopandas
+  # configuration and figures
+  - pyyaml
+  - matplotlib
+  - cartopy
+  # development
+  - pytest
+  - ruff
+  - black
+  - isort
+  - pre-commit
+  - nbstripout
+  - jupyterlab
+  - ipykernel
+  - pip

@@ -1,0 +1,9 @@
+# Local paths. Copy to config/paths.yaml (not versioned) and edit.
+# WSL paths: C:\ is /mnt/c and D:\ is /mnt/d.
+
+rocloud_dir: /mnt/c/Users/adolf/Documents/ROCLOUD/rocloud/outputs/database  # NA_/EP_TCSize_1998_2025.dat
+mswep_6h_dir: /mnt/d/MSWEP_V316_6H        # mswep_v3_6h_YYYY.nc
+ibtracs_file: null                        # IBTrACS v04r01 CSV, only if C04 needs the storm status
+era5_dir: /mnt/d/Descargas_Copernicus
+glorys_file: /mnt/d/Descargas_Copernicus/GLORYS/BR_GLORYS_mlotst_1993_2024.nc
+data_dir: data                            # interim/ and processed/ go here

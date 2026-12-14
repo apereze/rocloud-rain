@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it and the ROCLOUD database."
+title: "rocloud-rain: tropical cyclone size and rainfall over the Middle Americas"
+type: software
+version: 0.1.0.dev0
+license: MIT
+repository-code: "https://github.com/apereze/rocloud-rain"
+authors:
+  - family-names: Perez-Estrada
+    given-names: Adolfo
+    email: apereze@atmosfera.unam.mx
+    affiliation: "Posgrado en Ciencias de la Tierra, Universidad Nacional Autónoma de México"
+keywords:
+  - tropical cyclones
+  - tropical cyclone size
+  - rainfall
+  - precipitation extremes
+  - ROCLOUD
+  - MSWEP
+references:
+  - type: article
+    authors:
+      - family-names: Perez-Estrada
+        given-names: Adolfo
+      - family-names: Dominguez
+        given-names: Christian
+    title: "A database for the outer sizes of tropical cyclones over the Middle Americas"
+    journal: "Data in Brief"
+    volume: 57
+    start: 111179
+    year: 2024
+    doi: 10.1016/j.dib.2024.111179

@@ -1,0 +1,50 @@
+# Parameters of the analysis. Every value used by a workflow step or a figure
+# comes from this file; nothing is hard-coded in the scripts.
+# "TO DECIDE Cxx" refers to the row of the control sheet where the decision is
+# tracked; once decided, the value is fixed here and logged in docs/decisions.md.
+
+period:
+  start_year: 2000            # TO DECIDE C01: 1998 if MSWEP 1998-1999 is ready
+  end_year: 2025
+  months: [5, 6, 7, 8, 9, 10, 11]
+
+domain:                       # degrees east / north
+  lon: [-130.0, -60.0]
+  lat: [5.0, 35.0]
+
+tracks:
+  source: rocloud_v3
+  basins: [NA, EP]            # the EP file also holds CP storms
+  synoptic_hours: [0, 6, 12, 18]   # TO DECIDE C50: special records left out
+  exclude_status: []          # TO DECIDE C04: e.g. [EX, LO, DB, WV] from IBTrACS
+  empty_quadrants: keep       # TO DECIDE C52: keep | drop (origin letter W)
+
+# Maximum sustained wind (1-min, kt); intervals are [lower, upper)
+categories_kt:
+  TD: [0, 34]
+  TS: [34, 64]
+  H12: [64, 96]
+  H35: [96, 1000]
+
+rainfall:
+  product: MSWEP_V3.16
+  accumulation_h: 6
+  window: centered            # TO DECIDE C05: centered | ending
+  distance: geodesic
+  ring_width_km: 50
+  max_radius_km: 2000
+  normalized_radius_max: 1.5  # r* = r / R_q (C54)
+
+extremes:
+  percentile: 95
+  timescale_h: 6              # TO DECIDE C06: 6 | 24
+  wet_threshold_mm_day: 1.0   # TO DECIDE C28: how it scales to 6 h
+  domains: [all, land]        # both versions are produced (E13)
+  ring_width_km: 200
+
+# lon_min, lon_max, lat_min, lat_max; the only definition used by every figure (E24)
+regions:
+  R1: [-92.0, -88.0, 19.0, 23.0]    # Yucatan Peninsula (TO CHECK against the draft comment)
+  R2: [-82.0, -74.0, 17.0, 21.0]    # western Caribbean
+  R3: [-100.0, -94.0, 13.0, 17.0]   # eastern Pacific off southern Mexico
+  R4: [-128.0, -122.0, 21.0, 25.0]  # central-eastern Pacific

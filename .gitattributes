@@ -1,0 +1,8 @@
+# Text files are stored with LF in the repository
+* text=auto eol=lf
+*.bat text eol=crlf
+
+*.png binary
+*.pdf binary
+*.nc binary
+*.nc4 binary
