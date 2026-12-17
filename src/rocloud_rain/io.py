@@ -40,6 +40,20 @@ def _text(values: np.ndarray) -> np.ndarray:
     return np.array([s.strip() for s in out], dtype=object).reshape(values.shape)
 
 
+def _per_record(atcf: np.ndarray, shape: tuple[int, ...]) -> np.ndarray:
+    """ATCF identifier of every record, shape (storm, date_time).
+
+    In IBTrACS v04r01 usa_atcf_id is stored per record (storm, date_time);
+    a per-storm array (storm,) is also accepted and repeated along date_time.
+    Per-record values keep both identifiers of storms that cross basins.
+    """
+    if atcf.shape == shape:
+        return atcf
+    if atcf.ndim == 1 and atcf.shape[0] == shape[0]:
+        return np.broadcast_to(atcf[:, None], shape)
+    raise ValueError(f"usa_atcf_id shape {atcf.shape} does not match {shape}")
+
+
 def read_ibtracs_status(ibtracs_dir: str | Path) -> pd.DataFrame:
     """usa_status of every IBTrACS record: storm_id (ATCF), time, usa_status.
 
@@ -52,10 +66,10 @@ def read_ibtracs_status(ibtracs_dir: str | Path) -> pd.DataFrame:
     for basin in ("NA", "EP"):
         path = Path(ibtracs_dir) / f"IBTrACS.{basin}.v04r01.nc"
         with xr.open_dataset(path, decode_times=False) as ds:
-            atcf = _text(ds["usa_atcf_id"].values)  # (storm,)
+            atcf = _text(ds["usa_atcf_id"].values)  # (storm, date_time)
             iso = _text(ds["iso_time"].values)  # (storm, date_time)
             status = _text(ds["usa_status"].values)  # (storm, date_time)
-        storm = np.broadcast_to(atcf[:, None], iso.shape)
+        storm = _per_record(atcf, iso.shape)
         ok = (iso != "") & (storm != "")
         parts.append(
             pd.DataFrame(

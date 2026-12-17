@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Step 01: land is reached by the four quadrant sectors (r_ne..r_se), not by the
+  circle of radius Rp (D010); remote oceanic islands left out of the land mask
+  (D011); the log lists the dropped islands and compares with the circle.
+
+### Fixed
+
+- `read_ibtracs_status`: `usa_atcf_id` is stored per record (storm, date_time) in
+  IBTrACS v04r01, not per storm; handled by `_per_record` (test added).
+
 ### Added
 
 - `scripts/descargar_era5.py`: ERA5 download (groups sst, wind, vert; monthly

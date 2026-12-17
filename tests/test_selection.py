@@ -3,8 +3,14 @@ import pandas as pd
 import pytest
 
 from rocloud_rain.config import load_config
-from rocloud_rain.geometry import LandMask, great_circle_km
-from rocloud_rain.io import read_fixes
+from rocloud_rain.geometry import (
+    LandMask,
+    _keep_parts,
+    bearing_deg,
+    great_circle_km,
+    quadrant_index,
+)
+from rocloud_rain.io import _per_record, read_fixes
 from rocloud_rain.selection import flag_fixes, storms_only_through_w
 
 
@@ -81,8 +87,8 @@ def make_fixes():
         # storm B: far from land, near land only as extratropical
         ("AL022010", "2010-07-01 00:00", 30.0, -60.0, 40, 500.0, "CCCC"),
         ("AL022010", "2010-07-01 06:00", 25.0, -88.0, 40, 500.0, "CCCC"),
-        # storm C: reaches land only through a fix with a W quadrant
-        ("EP012010", "2010-08-01 00:00", 20.0, -103.0, 25, 400.0, "WWCC"),
+        # storm C: land is east; it reaches land only through NE and SE, both W
+        ("EP012010", "2010-08-01 00:00", 20.0, -103.0, 25, 400.0, "WCCW"),
         # storm D: reaches land in December (out of period)
         ("AL032010", "2010-12-01 00:00", 20.0, -95.0, 40, 400.0, "CCCC"),
     ]
@@ -101,6 +107,9 @@ def make_fixes():
     df["time"] = pd.to_datetime(df["time"])
     df["vmax_kt"] = df["vmax_kt"].astype("Int64")
     df["basin"] = df["storm_id"].str[:2].map({"AL": "NA", "EP": "EP"})
+    for q in ("r_ne", "r_nw", "r_sw", "r_se"):
+        df[q] = df["r_mean"]
+    df.loc[5, ["r_nw", "r_sw"]] = 100.0  # storm C: cloud quadrants face the ocean
     df["has_radii"] = True
     return df
 
@@ -122,3 +131,58 @@ def test_flag_fixes(cfg, land):
     assert list(df["in_sample"]) == [True, True, False, False, False, True, False]
     assert list(df["category"][:2]) == ["TS", "TS"]
     assert storms_only_through_w(df) == ["EP012010"]
+
+
+def test_per_record_atcf():
+    two_d = np.array([["", "AL092005"], ["EP012010", "EP012010"]], dtype=object)
+    assert _per_record(two_d, (2, 2)) is two_d
+    one_d = np.array(["AL092005", "EP012010"], dtype=object)
+    assert _per_record(one_d, (2, 3)).shape == (2, 3)
+    with pytest.raises(ValueError):
+        _per_record(one_d, (3, 2))
+
+
+def test_bearing_and_quadrant():
+    lat0, lon0 = 20.0, -100.0
+    b = bearing_deg(lat0, lon0, [21, 20, 19, 20], [-100, -99, -100, -101])
+    assert b == pytest.approx([0, 89.83, 180, 270.17], abs=0.05)
+    # NE [0, 90), SE [90, 180), SW [180, 270), NW [270, 360); index of r_ne..r_se
+    assert list(quadrant_index([45, 135, 225, 315, 0, 90])) == [0, 3, 2, 1, 0, 3]
+
+
+def test_quadrants_touch(land):
+    # land is east of the centre: ~313 km away; only NE and SE can reach it
+    lat, lon = [20.0, 20.0, 20.0], [-103.0, -103.0, -95.0]
+    radii = [
+        [100.0, 700.0, 700.0, 100.0],  # mean 400 reaches land, quadrants do not
+        [400.0, 50.0, 50.0, 50.0],  # only NE reaches land
+        [10.0, 10.0, 10.0, 10.0],  # centre on land
+    ]
+    centre, touch = land.quadrants_touch(lat, lon, radii)
+    assert list(centre) == [False, False, True]
+    assert touch[0].tolist() == [False] * 4
+    assert touch[1].tolist() == [True, False, False, False]
+    assert land.circle_touches(lat[:1], lon[:1], [400.0]).tolist() == [True]
+
+
+class _Part:
+    """Minimal stand-in for a shapely Polygon (area, exterior, centroid)."""
+
+    def __init__(self, ring):
+        self.ring = np.asarray(ring, float)
+        self.area = float(np.ptp(self.ring[:, 0]) * np.ptp(self.ring[:, 1]))
+        self.exterior = type("Ring", (), {"coords": self.ring})()
+        x, y = self.ring.mean(axis=0)
+        self.centroid = type("Pt", (), {"x": x, "y": y})()
+
+
+def test_keep_parts():
+    land_cfg = {"continental_admin": ["Testland"], "max_island_distance_km": 150}
+    main = _Part(square(-100, -90, 15, 25))
+    near = _Part(square(-89, -88.9, 20, 20.1))  # ~105 km off the coast
+    far = _Part(square(-80, -79.9, 20, 20.1))  # ~1000 km off the coast
+    kept, dropped = _keep_parts("Testland", [near, main, far], land_cfg)
+    assert kept == [main, near]
+    assert [d["admin"] for d in dropped] == ["Testland"]
+    kept, dropped = _keep_parts("Islandland", [near, far], land_cfg)
+    assert len(kept) == 2 and dropped == []

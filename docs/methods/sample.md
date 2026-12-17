@@ -20,11 +20,17 @@ Earth 10m admin 0 countries.
    north of 35N.
 2. Usable fix: 00/06/12/18 UTC, May-November 1998-2025, IBTrACS usa_status
    not EX, LO, DB or WV, four quadrant radii available.
-3. Storm sample: storms with at least one usable fix whose circle of radius
-   Rp reaches land of Mexico, Central America or the Caribbean. Distances on a
-   sphere of radius 6371.0088 km to the nearest coastline vertex (Natural
-   Earth 10m, ~1 km spacing); a centre over land counts as reaching land.
-4. Intensity category from the maximum sustained wind (1-min, kt): TD < 34,
+3. Land: countries of the Natural Earth 10m subregions Central America and
+   Caribbean plus Mexico, without Clipperton Island, Serranilla Bank and Bajo
+   Nuevo Bank; continental countries keep only the islands within 150 km of
+   their mainland (D011).
+4. Storm sample: storms with at least one usable fix whose footprint reaches
+   land. Footprint: the four quadrant sectors with radii r_ne, r_nw, r_sw,
+   r_se; a coastline vertex counts for the quadrant of its bearing from the
+   centre when it lies within that quadrant's radius, and a centre over land
+   counts as reaching land (D010). Distances on a sphere of radius 6371.0088
+   km (Natural Earth 10m vertices, ~1 km spacing).
+5. Intensity category from the maximum sustained wind (1-min, kt): TD < 34,
    TS 34-63, H1-2 64-95, H3-5 >= 96.
 
 ## Parameters
@@ -33,8 +39,9 @@ Earth 10m admin 0 countries.
 
 ## Limitations
 
-Rp includes quadrants without cloud (radius r_out of the W06 profile); the log
-lists the storms that reach land only through such fixes.
+Quadrants without cloud take r_out of the W06 profile; the log lists the
+storms that reach land only through such quadrants. The log also gives the
+sample with the circle of radius Rp for comparison.
 
 ## Reproduce
 
@@ -44,4 +51,4 @@ python workflow/01_select_fixes.py
 
 ## History
 
-D003-D007 in `docs/decisions.md`.
+D003-D007, D010, D011 in `docs/decisions.md`.

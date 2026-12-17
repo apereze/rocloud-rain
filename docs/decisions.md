@@ -69,3 +69,27 @@ draft: 0-40N, 140-55W at 1 degree, 00/06/12/18 UTC, May-November, with
 u and v at 850 and 200 hPa (shear averaged in the 200-800 km annulus);
 specific humidity and omega at 1000-200 hPa (10 levels, cross sections).
 Monthly means of the same fields for the 1998-2025 climatology. About 4 GB.
+
+## D010. Footprint of the land selection: the four quadrant radii (2026-12-17)
+
+A fix reaches land when a land vertex lies within the radius of its own
+quadrant (r_ne, r_nw, r_sw, r_se; quadrant from the great-circle bearing from
+the centre, NE [0, 90), SE [90, 180), SW [180, 270), NW [270, 360)), or the
+centre is over land. Replaces the circle of radius Rp of D005: with a median
+Rp of ~620 km the circle let ~85 % of the storms in and ignores the asymmetry
+that ROCLOUD measures. The circle is still computed (touches_land_circle) and
+reported in the log; `land.footprint: circle` restores it. A storm enters
+only through quadrants without cloud when no fix has the centre on land or a
+cloud quadrant (letter C of radius_source, order NE NW SW SE) reaching land.
+
+## D011. Remote oceanic islands are not land of the selection (2026-12-17)
+
+Clipperton Island, Serranilla Bank and Bajo Nuevo Bank are excluded, and the
+continental countries (Mexico, Belize, Guatemala, Honduras, El Salvador,
+Nicaragua, Costa Rica, Panama) keep only the islands within 150 km of their
+mainland. This drops Revillagigedo (Socorro, San Benedicto, Clarion) and
+Guadalupe (Mexico) and Isla del Coco (Costa Rica), among others: the circles
+of 404 of the 480 eastern Pacific storms covered one of these islands. The
+Caribbean island countries keep all their islands. The dropped parts are
+listed in the log.
+

@@ -40,7 +40,19 @@ def main() -> None:
         print(msg)
         log.append(msg)
 
+    land_cfg = cfg["land"]
     say(f"land: {len(land.names)} countries: {', '.join(land.names)}")
+    say(f"  excluded countries: {', '.join(land_cfg.get('exclude_admin', []))}")
+    say(
+        f"  islands of continental countries farther than "
+        f"{land_cfg['max_island_distance_km']} km, dropped: {len(land.dropped)}"
+    )
+    for d in sorted(land.dropped, key=lambda d: (d["admin"], d["lon"])):
+        say(
+            f"    {d['admin']}: {d['lat']:.2f}N {d['lon']:.2f}E "
+            f"({d['distance_km']} km)"
+        )
+    say(f"  footprint: {land_cfg.get('footprint', 'quadrants')}")
     say(f"fixes {len(df)}, storms {df['storm_id'].nunique()}")
     say(
         f"  synoptic {df['synoptic'].sum()}, in period {df['in_period'].sum()}, "
@@ -54,6 +66,11 @@ def main() -> None:
         f"{df.loc[excluded, 'usa_status'].value_counts().to_dict()}"
     )
     say(f"  usable {df['usable'].sum()}, touching land {df['touches_land'].sum()}")
+    for col in ("touches_land_quadrants", "touches_land_circle"):
+        n_storms = df.loc[df[col], "storm_id"].nunique()
+        say(f"    {col}: fixes {df[col].sum()}, storms {n_storms}")
+    by_q = {q: int(df[f"land_{q}"].sum()) for q in ("ne", "nw", "sw", "se")}
+    say(f"    fixes with land in each quadrant: {by_q}")
     sample = df[df["in_sample"]]
     say(
         f"sample: storms {sample['storm_id'].nunique()}, fixes {len(sample)}, "

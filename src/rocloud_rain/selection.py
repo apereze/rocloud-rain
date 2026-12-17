@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 
 from rocloud_rain.config import categorize
-from rocloud_rain.geometry import LandMask
+from rocloud_rain.geometry import QUADRANTS, LandMask
+
+RADIUS_COLUMNS = [f"r_{q}" for q in QUADRANTS]
 
 
 def flag_fixes(
@@ -17,7 +20,11 @@ def flag_fixes(
     in_period    year and month of the analysis
     status_ok    IBTrACS usa_status not in the excluded list (C04); True if unmatched
     usable       synoptic & in_period & status_ok & has_radii
-    touches_land circle of radius Rp reaches the land mask (C59)
+    touches_land footprint reaches the land mask (C59): with land.footprint
+                 "quadrants" the four sectors of radii r_ne..r_se, with "circle"
+                 the circle of radius Rp
+    touches_land_circle  circle of radius Rp reaches land (kept for comparison)
+    touches_land_cloud   centre on land or a cloud quadrant (letter C) reaches land
     all_cloud    the four quadrant radii come from clouds (radius_source CCCC, C52)
     in_sample    usable fix of a storm with at least one usable fix touching land
     """
@@ -40,8 +47,29 @@ def flag_fixes(
         df["status_ok"] = True
 
     df["usable"] = df["synoptic"] & df["in_period"] & df["status_ok"] & df["has_radii"]
+    use = df["usable"].to_numpy()
     rp = df[cfg["tracks"]["size_radius"]]
-    df["touches_land"] = land.circle_touches(df["lat"], df["lon"], rp) & df["usable"]
+    df["touches_land_circle"] = land.circle_touches(df["lat"], df["lon"], rp) & use
+
+    centre = np.zeros(len(df), bool)
+    touch = np.zeros((len(df), 4), bool)
+    centre[use], touch[use] = land.quadrants_touch(
+        df.loc[use, "lat"], df.loc[use, "lon"], df.loc[use, RADIUS_COLUMNS]
+    )
+    source = df["radius_source"].fillna("WWWW").str.pad(4, fillchar="W")
+    cloud = np.column_stack([source.str[i].eq("C") for i in range(4)])
+    df["touches_land_quadrants"] = centre | touch.any(axis=1)
+    df["touches_land_cloud"] = centre | (touch & cloud).any(axis=1)
+    for i, q in enumerate(QUADRANTS):
+        df[f"land_{q}"] = touch[:, i]
+
+    footprint = cfg["land"].get("footprint", "quadrants")
+    if footprint == "quadrants":
+        df["touches_land"] = df["touches_land_quadrants"]
+    elif footprint == "circle":
+        df["touches_land"] = df["touches_land_circle"]
+    else:
+        raise ValueError(f"land.footprint must be quadrants or circle: {footprint}")
     df["all_cloud"] = df["radius_source"].eq("CCCC")
 
     storms = df.loc[df["touches_land"], "storm_id"].unique()
@@ -50,14 +78,14 @@ def flag_fixes(
 
 
 def storms_only_through_w(df: pd.DataFrame) -> list[str]:
-    """Storms whose land-touching fixes all have a W quadrant in radius_source.
+    """Storms that reach land only through quadrants without cloud (letter W).
 
-    These enter the sample only because a quadrant without cloud took r_out.
+    None of their land-touching fixes has the centre on land or a cloud quadrant
+    reaching land, so they enter the sample only because W quadrants took r_out.
     """
     touch = df[df["touches_land"]]
-    has_w = touch["radius_source"].fillna("").str.contains("W")
-    by_storm = has_w.groupby(touch["storm_id"]).all()
-    return sorted(by_storm[by_storm].index)
+    by_storm = touch["touches_land_cloud"].groupby(touch["storm_id"]).any()
+    return sorted(by_storm[~by_storm].index)
 
 
 def sample_summary(df: pd.DataFrame) -> pd.DataFrame:

@@ -22,12 +22,19 @@ tracks:
   exclude_status: [EX, LO, DB, WV]  # C04: IBTrACS usa_status
   size_radius: r_mean               # Rp, mean of the four quadrant radii
 
-# C59: storms kept when at least one synoptic fix of the period has its circle of
-# radius Rp touching land of Mexico, Central America or the Caribbean.
+# C59: storms kept when at least one synoptic fix of the period has its footprint
+# touching land of Mexico, Central America or the Caribbean. Footprint "quadrants":
+# the four sectors of radii r_ne, r_nw, r_sw, r_se (D010); "circle": radius Rp.
 land:
   source: natural_earth_10m_admin_0_countries
   subregions: [Central America, Caribbean]
   include_admin: [Mexico]           # kept even if its subregion label changes
+  footprint: quadrants
+  # D011: remote oceanic islands are not land of the selection
+  exclude_admin: [Clipperton Island, Bajo Nuevo Bank (Petrel Is.), Serranilla Bank]
+  continental_admin: [Mexico, Belize, Guatemala, Honduras, El Salvador, Nicaragua,
+                      Costa Rica, Panama]
+  max_island_distance_km: 150       # islands of continental countries farther away are dropped
 
 # C52: quadrants without cloud (letter W in radius_source take r_out)
 quadrants:
