@@ -1,23 +1,39 @@
 # Parameters of the analysis. Every value used by a workflow step or a figure
 # comes from this file; nothing is hard-coded in the scripts.
-# "TO DECIDE Cxx" refers to the row of the control sheet where the decision is
-# tracked; once decided, the value is fixed here and logged in docs/decisions.md.
+# Each decision is logged in docs/decisions.md; "Cxx" is its row in the
+# control sheet.
 
 period:
-  start_year: 2000            # TO DECIDE C01: 1998 if MSWEP 1998-1999 is ready
+  start_year: 1998            # C01
   end_year: 2025
   months: [5, 6, 7, 8, 9, 10, 11]
 
-domain:                       # degrees east / north
+climatology:
+  base_years: [1998, 2025]    # C64: P95 of MSWEP and SST and MLD anomalies
+
+domain:                       # degrees east / north; MSWEP 6 h crop is 140-60W, 5-35N
   lon: [-130.0, -60.0]
   lat: [5.0, 35.0]
 
 tracks:
   source: rocloud_v3
   basins: [NA, EP]            # the EP file also holds CP storms
-  synoptic_hours: [0, 6, 12, 18]   # TO DECIDE C50: special records left out
-  exclude_status: []          # TO DECIDE C04: e.g. [EX, LO, DB, WV] from IBTrACS
-  empty_quadrants: keep       # TO DECIDE C52: keep | drop (origin letter W)
+  synoptic_hours: [0, 6, 12, 18]    # C50: special records left out
+  exclude_status: [EX, LO, DB, WV]  # C04: IBTrACS usa_status
+  size_radius: r_mean               # Rp, mean of the four quadrant radii
+
+# C59: storms kept when at least one synoptic fix of the period has its circle of
+# radius Rp touching land of Mexico, Central America or the Caribbean.
+land:
+  source: natural_earth_10m_admin_0_countries
+  subregions: [Central America, Caribbean]
+  include_admin: [Mexico]           # kept even if its subregion label changes
+
+# C52: quadrants without cloud (letter W in radius_source take r_out)
+quadrants:
+  per_quadrant: cloud_only          # profiles and extremes by quadrant
+  rp_based: cccc                    # main analysis of Rp (Fig. 4)
+  rp_based_sensitivity: all
 
 # Maximum sustained wind (1-min, kt); intervals are [lower, upper)
 categories_kt:
@@ -29,7 +45,7 @@ categories_kt:
 rainfall:
   product: MSWEP_V3.16
   accumulation_h: 6
-  window: centered            # TO DECIDE C05: centered | ending
+  window: ending              # C05: the fix at T takes the accumulation (T-6 h, T]
   distance: geodesic
   ring_width_km: 50
   max_radius_km: 2000
@@ -37,8 +53,10 @@ rainfall:
 
 extremes:
   percentile: 95
-  timescale_h: 6              # TO DECIDE C06: 6 | 24
-  wet_threshold_mm_day: 1.0   # TO DECIDE C28: how it scales to 6 h
+  timescale_h: 6              # C06
+  percentile_variable: p_wet_raw    # C06, 17 dic: no sufficiency filter
+  wet_threshold_mm: 0.25            # C28: per 6 h (= 1 mm/d)
+  wet_threshold_sensitivity_mm: 1.0 # ITCHI definition
   domains: [all, land]        # both versions are produced (E13)
   ring_width_km: 200
 

@@ -7,7 +7,7 @@ Planned order (filled in as each step is written and tested):
 
 | Step | Output | Feeds |
 |---|---|---|
-| 01_select_fixes | fixes of the period, months, hours and categories | all |
+| 01_select_fixes | `data/processed/fixes.csv` (every fix with its flags), `sample_summary.csv`, log | all |
 | 02_rain_per_fix | MSWEP 6 h inside each quadrant mask: ring profiles, r*, volume, rain fraction | Figs 2, 3, 4 |
 | 03_p95 | percentile threshold per grid cell at the chosen time scale | P95 map, extremes |
 | 04_extremes | extreme cells per fix with distance, azimuth, quadrant, land flag | Figs 3, 5, 6 |
