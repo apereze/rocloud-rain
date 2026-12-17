@@ -27,6 +27,7 @@ dependencies:
   - pyyaml
   - matplotlib
   - cartopy
+  - poppler          # pdftoppm: PNG of the pgfplots figures for Word
   # development
   - pytest
   - ruff

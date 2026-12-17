@@ -15,6 +15,11 @@
 
 ### Added
 
+- Figure 1 (`figures/fig01_structure.py`, `figures/tex/fig01.tex`), common style
+  `figures/tex/style.tex`, `scripts/compilar_figuras.sh` (LuaLaTeX of WSL or
+  MiKTeX, PDF and 600 dpi PNG), method card `docs/methods/fig01.md`, D012;
+  `rocloud_rain.io.read_flagged_fixes` (keeps the basin label "NA"); poppler.
+
 - `scripts/descargar_era5.py`: ERA5 download (groups sst, wind, vert; monthly
   means with `--monthly`); cdsapi, eccodes and cfgrib in `environment.yml`; D009.
 

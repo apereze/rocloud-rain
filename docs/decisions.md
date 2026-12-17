@@ -93,3 +93,14 @@ of 404 of the 480 eastern Pacific storms covered one of these islands. The
 Caribbean island countries keep all their islands. The dropped parts are
 listed in the log.
 
+## D012. Figure 1 keeps the layout of the draft (2026-12-17)
+
+Same 2 x 4 layout, box plots and colours (purple NA, green EP) as the draft.
+Changes, all of presentation or of the sample already decided: legend of the
+basins (missing), axis labels with units, sample size per basin, panel letters
+(a)-(h) in lower case so that they are not confused with the metrics A, D, S,
+radii only from cloud quadrants and A/D/S only from CCCC fixes (D007), lower
+axis up to 1.5 so that D > 1 is visible (the draft cut it at 1), whiskers with
+caps. Statistics in Python; boxes drawn as TikZ paths from the table, because
+the boxplot handler of pgfplots 1.18 has no table input.
+

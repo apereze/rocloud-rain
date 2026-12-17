@@ -31,6 +31,21 @@ def read_fixes(path: str | Path) -> pd.DataFrame:
     return df
 
 
+def read_flagged_fixes(path: str | Path) -> pd.DataFrame:
+    """data/processed/fixes.csv of step 01.
+
+    Only empty cells are missing: the default reader would turn the basin
+    label "NA" (North Atlantic) into NaN.
+    """
+    return pd.read_csv(
+        path,
+        parse_dates=["time"],
+        keep_default_na=False,
+        na_values=[""],
+        low_memory=False,
+    )
+
+
 def _text(values: np.ndarray) -> np.ndarray:
     """Bytes or str array -> stripped str array (NetCDF chars arrive as bytes)."""
     flat = values.ravel()

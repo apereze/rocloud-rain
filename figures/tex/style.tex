@@ -1,0 +1,81 @@
+% Common style of the article figures. Every figNN.tex loads it with
+% \input{style}. Compile with scripts/compilar_figuras.sh (LuaLaTeX).
+\usepackage{iftex}
+\ifLuaTeX
+  % DejaVu Sans: the default font of matplotlib, so pgfplots figures and maps
+  % share one typeface. Loaded by file name so that MiKTeX installs it if needed.
+  \usepackage{fontspec}
+  \setmainfont{DejaVuSans.ttf}[
+    BoldFont = DejaVuSans-Bold.ttf,
+    ItalicFont = DejaVuSans-Oblique.ttf,
+    BoldItalicFont = DejaVuSans-BoldOblique.ttf,
+    Scale = 0.92]
+\else
+  % fallback for pdfLaTeX (tests only): Helvetica clone
+  \usepackage[T1]{fontenc}
+  \usepackage[scaled=0.92]{helvet}
+  \renewcommand{\familydefault}{\sfdefault}
+\fi
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\usepgfplotslibrary{statistics, groupplots}
+\usetikzlibrary{calc}
+\pgfplotsset{compat=1.18}
+
+% ---- widths -----------------------------------------------------------------
+\newlength{\figsingle}\setlength{\figsingle}{8.4cm}   % one column
+\newlength{\figdouble}\setlength{\figdouble}{17.4cm}  % two columns
+
+% ---- colours ----------------------------------------------------------------
+% Basins: purple (NA) and green (EP) of the draft (Crameri bam endpoints).
+\definecolor{basinNA}{HTML}{6A1B5A}
+\definecolor{basinEP}{HTML}{1B5E20}
+% Intensity categories: sequential, light to dark (Crameri batlow subset).
+\definecolor{catTD}{HTML}{7FB5C8}
+\definecolor{catTS}{HTML}{4A8C8C}
+\definecolor{catH12}{HTML}{D08A47}
+\definecolor{catH35}{HTML}{8C2D2D}
+\definecolor{gridgray}{gray}{0.88}
+
+% ---- text helpers -----------------------------------------------------------
+\newcommand{\unit}[1]{\,#1}
+\newcommand{\inv}{\textsuperscript{\ensuremath{-}1}}
+\newcommand{\panel}[1]{\textbf{(#1)}}
+
+% ---- box plots (statistics computed in Python, drawn with TikZ paths) --------
+\tikzset{
+  rr/whisker/.style={line width=0.6pt},
+  rr/boxbody/.style={line width=0.7pt, fill=white},
+  rr/median/.style={line width=1.4pt},
+  rr/mean/.style={circle, draw=black, fill=white, inner sep=1.1pt,
+    line width=0.5pt},
+}
+
+% ---- axis styles ------------------------------------------------------------
+\pgfplotsset{
+  rr/base/.style={
+    font=\footnotesize,
+    tick label style={font=\scriptsize},
+    /pgf/number format/1000 sep={},
+    /pgf/number format/assume math mode=true,
+    label style={font=\footnotesize},
+    title style={font=\footnotesize, align=center, yshift=-1pt},
+    axis lines*=left,
+    axis line style={line width=0.5pt},
+    tick style={line width=0.5pt, black},
+    major tick length=2pt,
+    ymajorgrids, grid style={gridgray, line width=0.3pt},
+    legend style={font=\scriptsize, draw=none, fill=none},
+    legend cell align=left,
+    clip=true,
+  },
+  rr/outlier/.style={only marks, mark=x, mark size=0.9pt, #1,
+    mark options={line width=0.25pt}, opacity=0.6},
+  % keep only the rows of a table whose column #1 equals #2
+  discard if not/.style 2 args={
+    x filter/.append code={
+      \edef\tempa{\thisrow{#1}}\edef\tempb{#2}%
+      \ifx\tempa\tempb\else\def\pgfmathresult{inf}\fi
+    }
+  },
+}

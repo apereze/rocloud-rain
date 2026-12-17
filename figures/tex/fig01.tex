@@ -1,0 +1,106 @@
+% Figure 1: quadrant radii (upper row) and structure metrics (lower row) by
+% intensity category and basin. Data: figures/fig01_structure.py.
+\documentclass[border=3pt]{standalone}
+\input{style}
+\input{../data/fig01_labels}
+
+% One box from row #2 of table #1, colour #3 (statistics computed in Python).
+% Drawn with TikZ paths: box = quartiles, thick line = median, whiskers with
+% caps = Tukey whiskers, white circle = mean.
+\newcommand{\preparedbox}[3]{%
+  \pgfplotstablegetelem{#2}{x}\of#1\let\bX\pgfplotsretval
+  \pgfplotstablegetelem{#2}{lw}\of#1\let\bLW\pgfplotsretval
+  \pgfplotstablegetelem{#2}{q1}\of#1\let\bQL\pgfplotsretval
+  \pgfplotstablegetelem{#2}{med}\of#1\let\bMed\pgfplotsretval
+  \pgfplotstablegetelem{#2}{q3}\of#1\let\bQU\pgfplotsretval
+  \pgfplotstablegetelem{#2}{uw}\of#1\let\bUW\pgfplotsretval
+  \pgfplotstablegetelem{#2}{mean}\of#1\let\bMean\pgfplotsretval
+  \pgfmathsetmacro{\xL}{\bX-\boxhalf}\pgfmathsetmacro{\xR}{\bX+\boxhalf}%
+  \pgfmathsetmacro{\cL}{\bX-\caphalf}\pgfmathsetmacro{\cR}{\bX+\caphalf}%
+  \edef\boxcmd{%
+    \noexpand\draw[#3, rr/whisker] (axis cs:\bX,\bLW) -- (axis cs:\bX,\bQL)
+      (axis cs:\bX,\bQU) -- (axis cs:\bX,\bUW)
+      (axis cs:\cL,\bLW) -- (axis cs:\cR,\bLW)
+      (axis cs:\cL,\bUW) -- (axis cs:\cR,\bUW);
+    \noexpand\draw[#3, rr/boxbody] (axis cs:\xL,\bQL) rectangle (axis cs:\xR,\bQU);
+    \noexpand\draw[#3, rr/median] (axis cs:\xL,\bMed) -- (axis cs:\xR,\bMed);
+    \noexpand\node[rr/mean] at (axis cs:\bX,\bMean) {};
+  }\boxcmd
+}
+\newcommand{\boxhalf}{0.15}\newcommand{\caphalf}{0.07}
+% Box plots of one table: rows 0..k-1 are NA, rows k..2k-1 are EP.
+% #1 table, #2 number of boxes per basin
+\newcommand{\boxes}[2]{%
+  \pgfmathtruncatemacro{\nb}{#2}%
+  \pgfplotsforeachungrouped \r in {1,...,\nb}{%
+    \pgfmathtruncatemacro{\rNA}{\r-1}\pgfmathtruncatemacro{\rEP}{\r-1+\nb}%
+    \preparedbox{#1}{\rNA}{basinNA}\preparedbox{#1}{\rEP}{basinEP}%
+  }%
+}
+% Outliers of one CSV file, coloured by basin
+\newcommand{\outliers}[1]{%
+  \addplot[rr/outlier=basinNA, discard if not={basin}{NA}]
+    table[x=x, y=value, col sep=comma] {#1};
+  \addplot[rr/outlier=basinEP, discard if not={basin}{EP}]
+    table[x=x, y=value, col sep=comma] {#1};
+}
+% Sample sizes under the title, coloured by basin
+\newcommand{\sizes}[2]{\\[-1pt]{\scriptsize\color{basinNA}NA #1\enspace\color{basinEP}EP #2}}
+
+% #1 CSV category key, #2 macro key, #3 title, #4 panel letter, #5 extra options
+\newcommand{\radiipanel}[5]{%
+  \nextgroupplot[title={\panel{#4} #3\sizes{\csname n#2NA\endcsname}{\csname n#2EP\endcsname}},
+    height=5.4cm, ymin=0, ymax=3000, ytick={0,500,...,3000},
+    xmin=0.45, xmax=4.55, xtick={1,2,3,4}, xticklabels={RNE, RNW, RSW, RSE}, #5]
+  % read here: a table read before \nextgroupplot is lost when the axis closes
+  \pgfplotstableread[col sep=comma]{../data/fig01_box_radii_#1.csv}\boxtable
+  \boxes{\boxtable}{4}
+  \outliers{../data/fig01_out_radii_#1.csv}
+}
+\newcommand{\metricspanel}[5]{%
+  \nextgroupplot[title={\panel{#4} #3\sizes{\csname nc#2NA\endcsname}{\csname nc#2EP\endcsname}},
+    height=4.0cm, ymin=0, ymax=1.5, ytick={0,0.5,1,1.5}, minor ytick={0.25,0.75,1.25},
+    yticklabel style={/pgf/number format/.cd, fixed, fixed zerofill, precision=1},
+    xmin=0.45, xmax=3.55, xtick={1,2,3}, xticklabels={A, D, S},
+    clip mode=individual, #5]
+  % read here: a table read before \nextgroupplot is lost when the axis closes
+  \pgfplotstableread[col sep=comma]{../data/fig01_box_metrics_#1.csv}\boxtable
+  \boxes{\boxtable}{3}
+  \outliers{../data/fig01_out_metrics_#1.csv}
+  % values above the axis (only D can exceed 1.5): count at the top edge
+  \ifnum\csname above#2NA\endcsname>0
+    \node[font=\tiny, color=basinNA, anchor=south, inner sep=0.5pt, yshift=-0.5pt]
+      at (axis cs:1.82,1.5) {$\uparrow$\csname above#2NA\endcsname};\fi
+  \ifnum\csname above#2EP\endcsname>0
+    \node[font=\tiny, color=basinEP, anchor=south, inner sep=0.5pt, yshift=-0.5pt]
+      at (axis cs:2.18,1.5) {$\uparrow$\csname above#2EP\endcsname};\fi
+}
+
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[
+  rr/base,
+  group style={group size=4 by 2, horizontal sep=0.35cm, vertical sep=1.35cm,
+    y descriptions at=edge left, group name=fig},
+  width=0.30\figdouble,
+  xtick style={draw=none},
+]
+\radiipanel{TD}{TD}{Tropical depressions}{a}{ylabel={Radius (km)}}
+\radiipanel{TS}{TS}{Tropical storms}{b}{}
+\radiipanel{H12}{Hmin}{Hurricanes, cat.\ 1--2}{c}{}
+\radiipanel{H35}{Hmaj}{Hurricanes, cat.\ 3--5}{d}{}
+\metricspanel{TD}{TD}{Tropical depressions}{e}{ylabel={A, D, S (dimensionless)}}
+\metricspanel{TS}{TS}{Tropical storms}{f}{}
+\metricspanel{H12}{Hmin}{Hurricanes, cat.\ 1--2}{g}{}
+\metricspanel{H35}{Hmaj}{Hurricanes, cat.\ 3--5}{h}{}
+\end{groupplot}
+% legend above the figure
+\node[anchor=south, font=\scriptsize, inner sep=0pt, yshift=0.95cm]
+  at ($(fig c1r1.north west)!0.5!(fig c4r1.north east)$) {%
+  \tikz[baseline=-0.6ex]\draw[basinNA, line width=1.4pt] (0,0)--(0.35,0);~North Atlantic (NA)\qquad
+  \tikz[baseline=-0.6ex]\draw[basinEP, line width=1.4pt] (0,0)--(0.35,0);~eastern North Pacific (EP)\qquad
+  \tikz[baseline=-0.6ex]\node[rr/mean]{};~mean\qquad
+  \tikz[baseline=-0.6ex]\draw[line width=0.5pt] (0,0)--(0.07,0) (0.035,0)--(0.035,0.12);~whiskers: 1.5\,IQR\qquad
+  {\tiny$\times$}~outliers};
+\end{tikzpicture}
+\end{document}
