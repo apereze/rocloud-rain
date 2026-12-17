@@ -53,9 +53,11 @@ rainfall:
   product: MSWEP_V3.16
   accumulation_h: 6
   window: ending              # C05: the fix at T takes the accumulation (T-6 h, T]
-  distance: geodesic
+  distance: great_circle      # sphere R = 6371.0088 km; < 0.5 % from WGS84 geodesics
   ring_width_km: 50
-  max_radius_km: 2000
+  max_radius_km: 3000         # rings kept by step 02 (largest quadrant radius ~2900 km)
+  profile_max_km: 2000        # x axis of Fig. 2, as in the draft
+  min_fixes_per_ring: 30      # a profile point needs this many fixes with area in the ring
   normalized_radius_max: 1.5  # r* = r / R_q (C54)
 
 extremes:

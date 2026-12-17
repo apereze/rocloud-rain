@@ -15,6 +15,12 @@
 
 ### Added
 
+- Step 02 (`workflow/02_rain_per_fix.py`, `rocloud_rain.rain`): MSWEP 6 h rain per
+  fix, quadrant and 50 km ring inside the ROCLOUD footprint (area, rain, wet
+  area, wet rain, cells), tests; Figure 2 (`figures/fig02_profiles.py`,
+  `figures/tex/fig02.tex`), quadrant and category line styles, method card,
+  D013.
+
 - Figure 1 (`figures/fig01_structure.py`, `figures/tex/fig01.tex`), common style
   `figures/tex/style.tex`, `scripts/compilar_figuras.sh` (LuaLaTeX of WSL or
   MiKTeX, PDF and 600 dpi PNG), method card `docs/methods/fig01.md`, D012;

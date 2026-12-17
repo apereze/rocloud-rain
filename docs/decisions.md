@@ -104,3 +104,15 @@ axis up to 1.5 so that D > 1 is visible (the draft cut it at 1), whiskers with
 caps. Statistics in Python; boxes drawn as TikZ paths from the table, because
 the boxplot handler of pgfplots 1.18 has no table input.
 
+## D013. Figure 2: same profiles, corrected computation (2026-12-17)
+
+Same four panels as the draft (quadrants and categories, NA and EP, rings of
+50 km, linear axes, same colours). Corrections of the computation of the
+draft, which the text already described as done: (1) only the cells inside
+the ROCLOUD quadrant radii enter (the draft used a box of R_max + 1 degree);
+(2) rate in mm h-1 from the 6-h accumulation / 6 (the draft plotted MSWEP V2.8
+3-hourly accumulations labelled mm h-1, confidence 0.8, so its values are
+about three times too large); (3) area-weighted means; (4) rings beyond the
+footprint are not filled with zeros and a ring needs at least 30 fixes.
+Distances on a sphere as in D010.
+

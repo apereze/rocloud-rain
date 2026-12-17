@@ -1,0 +1,59 @@
+% Figure 2: radial profiles of rain rate by quadrant (upper row) and by
+% intensity category (lower row), North Atlantic (left) and eastern Pacific
+% (right). Data: figures/fig02_profiles.py.
+\documentclass[border=3pt]{standalone}
+\input{style}
+\input{../data/fig02_labels}
+
+% #1 file, #2 column, #3 style
+\newcommand{\profile}[3]{%
+  \addplot[#3] table[x=r, y=#2, col sep=comma] {#1};}
+
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[
+  rr/base,
+  group style={group size=2 by 2, horizontal sep=0.9cm, vertical sep=0.9cm,
+    group name=fig, x descriptions at=edge bottom},
+  width=0.49\figdouble, height=5.2cm,
+  xmin=0, xmax=\xmaxP, xtick={0,500,...,\xmaxP},
+  ymin=0,
+  xlabel={Distance from the centre (km)},
+  unbounded coords=jump,
+]
+% ---- (a) NA quadrants
+\nextgroupplot[ymax=\ymaxQ, ylabel={Rain rate (mm\,h\inv)},
+  title={\panel{a} North Atlantic, by quadrant}]
+\profile{../data/fig02_quadrants_NA.csv}{RNE}{rr/qNE}
+\profile{../data/fig02_quadrants_NA.csv}{RNW}{rr/qNW}
+\profile{../data/fig02_quadrants_NA.csv}{RSW}{rr/qSW}
+\profile{../data/fig02_quadrants_NA.csv}{RSE}{rr/qSE}
+% ---- (b) EP quadrants, with the legend of the row
+\nextgroupplot[ymax=\ymaxQ, title={\panel{b} Eastern North Pacific, by quadrant},
+  legend style={at={(0.98,0.97)}, anchor=north east, fill=white,
+    draw=none}, legend columns=1]
+\profile{../data/fig02_quadrants_EP.csv}{RNE}{rr/qNE}
+\profile{../data/fig02_quadrants_EP.csv}{RNW}{rr/qNW}
+\profile{../data/fig02_quadrants_EP.csv}{RSW}{rr/qSW}
+\profile{../data/fig02_quadrants_EP.csv}{RSE}{rr/qSE}
+\legend{RNE, RNW, RSW, RSE}
+% ---- (c) NA categories
+\nextgroupplot[ymax=\ymaxC, ylabel={Rain rate (mm\,h\inv)},
+  title={\panel{c} North Atlantic, by category}]
+\profile{../data/fig02_categories_NA.csv}{TD}{rr/catTD}
+\profile{../data/fig02_categories_NA.csv}{TS}{rr/catTS}
+\profile{../data/fig02_categories_NA.csv}{H12}{rr/catH12}
+\profile{../data/fig02_categories_NA.csv}{H35}{rr/catH35}
+% ---- (d) EP categories, with the legend of the row
+\nextgroupplot[ymax=\ymaxC, title={\panel{d} Eastern North Pacific, by category},
+  legend style={at={(0.98,0.97)}, anchor=north east, fill=white,
+    draw=none}, legend columns=1]
+\profile{../data/fig02_categories_EP.csv}{TD}{rr/catTD}
+\profile{../data/fig02_categories_EP.csv}{TS}{rr/catTS}
+\profile{../data/fig02_categories_EP.csv}{H12}{rr/catH12}
+\profile{../data/fig02_categories_EP.csv}{H35}{rr/catH35}
+\legend{Tropical depressions, Tropical storms, {Hurricanes, cat.\ 1--2},
+  {Hurricanes, cat.\ 3--5}}
+\end{groupplot}
+\end{tikzpicture}
+\end{document}

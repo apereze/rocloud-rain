@@ -30,11 +30,16 @@
 % Basins: purple (NA) and green (EP) of the draft (Crameri bam endpoints).
 \definecolor{basinNA}{HTML}{6A1B5A}
 \definecolor{basinEP}{HTML}{1B5E20}
-% Intensity categories: sequential, light to dark (Crameri batlow subset).
-\definecolor{catTD}{HTML}{7FB5C8}
-\definecolor{catTS}{HTML}{4A8C8C}
-\definecolor{catH12}{HTML}{D08A47}
-\definecolor{catH35}{HTML}{8C2D2D}
+% Intensity categories: light to dark brown, as in Fig. 2 of the draft.
+\definecolor{catTD}{HTML}{E0C0A8}
+\definecolor{catTS}{HTML}{B87F62}
+\definecolor{catH12}{HTML}{932F0E}
+\definecolor{catH35}{HTML}{3C0505}
+% Quadrants: dark to light blue, as in Fig. 2 of the draft.
+\definecolor{qNE}{HTML}{101850}
+\definecolor{qNW}{HTML}{0C4880}
+\definecolor{qSW}{HTML}{4A8CB0}
+\definecolor{qSE}{HTML}{9CC4DC}
 \definecolor{gridgray}{gray}{0.88}
 
 % ---- text helpers -----------------------------------------------------------
@@ -69,6 +74,19 @@
     legend cell align=left,
     clip=true,
   },
+  % line series of profiles: colour, mark and dash per quadrant and category
+  rr/line/.style={line width=0.9pt, mark size=1.1pt, mark options={solid}},
+  rr/qNE/.style={rr/line, qNE, solid, mark=*},
+  rr/qNW/.style={rr/line, qNW, dashed, mark=square*},
+  rr/qSW/.style={rr/line, qSW, densely dotted, mark=diamond*, mark size=1.4pt},
+  rr/qSE/.style={rr/line, qSE, dashdotted, mark=triangle*, mark size=1.4pt},
+  rr/catTD/.style={rr/line, catTD, solid, mark=triangle*, mark size=1.4pt,
+    mark options={rotate=180}},
+  rr/catTS/.style={rr/line, catTS, dashed, mark=triangle*, mark size=1.4pt,
+    mark options={rotate=90}},
+  rr/catH12/.style={rr/line, catH12, densely dotted, mark=triangle*,
+    mark size=1.4pt, mark options={rotate=270}},
+  rr/catH35/.style={rr/line, catH35, dashdotted, mark=+, mark size=1.6pt},
   rr/outlier/.style={only marks, mark=x, mark size=0.9pt, #1,
     mark options={line width=0.25pt}, opacity=0.6},
   % keep only the rows of a table whose column #1 equals #2
