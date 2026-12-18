@@ -4,6 +4,8 @@
 
 ### Changed
 
+- Every input under `data/external/` (copies or symbolic links), paths of the
+  template relative to the repository; README with the layout (D021).
 - Relative paths in `config/paths.yaml` are relative to the repository root;
   default layout `data/external/rocloud` and `data/external/ibtracs`; README
   with where to download every input and the full sequence of commands.

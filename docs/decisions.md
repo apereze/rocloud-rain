@@ -196,3 +196,12 @@ than its column cannot shift the fields, and was checked against the csv
 SHA-256 of the input files. The csv stays as a development option
 (`rocloud_fixes`).
 
+## D021. All inputs inside data/external (2026-12-17)
+
+Every input of the analysis is read from `data/external/` (Adolfo: nothing
+outside the repository, for reproducibility). ROCLOUD (.dat), IBTrACS and the
+Natural Earth countries are copied there; MSWEP, ERA5 and GLORYS, tens of GB
+on a data disk, enter as symbolic links. `config/paths.example.yaml` holds
+these relative paths and works unchanged on any computer; `data/` is not
+versioned, the README says where to download each input.
+

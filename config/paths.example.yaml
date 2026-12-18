@@ -1,23 +1,24 @@
-# Local paths. Copy to config/paths.yaml (not versioned) and edit.
-# Relative paths are relative to the repository root. WSL: C:\ is /mnt/c, D:\ is /mnt/d.
-# The default layout keeps the downloaded inputs in data/external/ (not versioned);
-# see "Data" in README.md for where to download each one.
+# Local paths. Copy to config/paths.yaml (not versioned).
+# Every input lives in data/external/ (not versioned), so that the same paths
+# work on every computer (D021). Large inputs that sit on another disk enter
+# data/external/ as symbolic links (see "Data" in README.md).
+# Relative paths are relative to the repository root.
 
-# ROCLOUD 3.0.0: the published NA_TCSize_1998_2025.dat and EP_TCSize_1998_2025.dat
+# ROCLOUD 3.0.0: NA_TCSize_1998_2025.dat and EP_TCSize_1998_2025.dat
 # (Mendeley Data, doi:10.17632/5bpzbwhynd.3)
 rocloud_dat_dir: data/external/rocloud
-# development only (csv of the ROCLOUD production), used when rocloud_dat_dir is unset
-# rocloud_fixes: /path/to/rocloud/outputs/v3_final/rocloud_fixes.csv
-
-# IBTrACS v04r01 NetCDF of the basins NA and EP (usa_status of each fix)
+# IBTrACS v04r01: IBTrACS.NA.v04r01.nc and IBTrACS.EP.v04r01.nc (usa_status)
 ibtracs_dir: data/external/ibtracs
-# Natural Earth 10m admin 0 countries (.shp); null downloads it once with cartopy
-land_shapefile: null
-# MSWEP V3.16 6-h accumulations, mswep_v3_6h_YYYY.nc (large: keep them on a data disk)
-mswep_6h_dir: /mnt/d/MSWEP_V316_6H
-# ERA5 downloaded with scripts/descargar_era5.py
-era5_dir: /mnt/d/ERA5_rocloud_rain
-# GLORYS12 mixed layer depth
-glorys_dir: /mnt/d/Descargas_Copernicus/GLORYS
+# Natural Earth 10m admin 0 countries (land of the selection)
+land_shapefile: data/external/naturalearth/ne_10m_admin_0_countries.shp
+# MSWEP V3.16 6-h accumulations mswep_v3_6h_YYYY.nc (link to a data disk)
+mswep_6h_dir: data/external/mswep_6h
+# ERA5 downloaded with scripts/descargar_era5.py (link to a data disk)
+era5_dir: data/external/era5
+# GLORYS12 mixed layer depth (link to a data disk)
+glorys_dir: data/external/glorys
 # outputs of the workflow: interim/ and processed/
 data_dir: data
+
+# development only (csv of the ROCLOUD production), used when rocloud_dat_dir is unset
+# rocloud_fixes: /path/to/rocloud/outputs/v3_final/rocloud_fixes.csv

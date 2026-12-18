@@ -14,22 +14,34 @@ submitted.
 
 ## Data
 
-None of the data is versioned. Each input is downloaded once and its location
-written in `config/paths.yaml` (copy `config/paths.example.yaml`). Relative
-paths are relative to the repository root; the default layout puts the small
-inputs in `data/external/`.
+None of the data is versioned. Every input lives in `data/external/`, so that
+`config/paths.example.yaml` works unchanged on every computer
+(`cp config/paths.example.yaml config/paths.yaml`). Small inputs are copied
+there; large ones, kept on a data disk, enter as symbolic links:
 
-| Input | Version | Where to get it | Default location |
-|---|---|---|---|
-| ROCLOUD database | 3.0.0: `NA_TCSize_1998_2025.dat`, `EP_TCSize_1998_2025.dat` | Mendeley Data, doi:10.17632/5bpzbwhynd.3 (software: Zenodo doi:10.5281/zenodo.25255323) | `data/external/rocloud/` |
-| IBTrACS | v04r01, `IBTrACS.NA.v04r01.nc`, `IBTrACS.EP.v04r01.nc` | NOAA NCEI, doi:10.25921/82ty-9e16 | `data/external/ibtracs/` |
-| MSWEP | V3.16, 6-h accumulations May-November 1998-2025 (`mswep_v3_6h_YYYY.nc`, built from the hourly product) | GloH2O (registration) | data disk |
-| Natural Earth | 10m admin 0 countries | downloaded by cartopy on first use | cartopy data folder |
-| ERA5 | 1998-2025, 0-40N 140-55W, 1 degree | `python scripts/descargar_era5.py` (Copernicus CDS) | data disk |
-| GLORYS12 | daily mixed layer depth | Copernicus Marine | data disk |
+```
+data/external/
+├── rocloud/        NA_TCSize_1998_2025.dat, EP_TCSize_1998_2025.dat
+├── ibtracs/        IBTrACS.NA.v04r01.nc, IBTrACS.EP.v04r01.nc
+├── naturalearth/   ne_10m_admin_0_countries.shp (+ .shx .dbf .prj .cpg)
+├── mswep_6h  ->    folder with mswep_v3_6h_1998.nc ... mswep_v3_6h_2025.nc
+├── era5      ->    folder written by scripts/descargar_era5.py
+└── glorys    ->    folder with the GLORYS12 mixed layer depth
+```
 
-The log of step 01 (`data/processed/01_select_fixes.log`) records the SHA-256
-of the ROCLOUD files, so that results can be tied to the exact release.
+| Input | Version | Where to get it |
+|---|---|---|
+| ROCLOUD database | 3.0.0 | Mendeley Data, doi:10.17632/5bpzbwhynd.3 (software: Zenodo doi:10.5281/zenodo.25255323) |
+| IBTrACS | v04r01, basins NA and EP | NOAA NCEI, doi:10.25921/82ty-9e16 |
+| Natural Earth | 10m cultural, admin 0 countries | naturalearthdata.com |
+| MSWEP | V3.16, 6-h accumulations May-November 1998-2025, built from the hourly product | GloH2O (registration) |
+| ERA5 | 1998-2025, 0-40N 140-55W, 1 degree | `python scripts/descargar_era5.py --root data/external/era5 ...` (Copernicus CDS) |
+| GLORYS12 | daily mixed layer depth | Copernicus Marine |
+
+The coastlines of the maps come from cartopy (Natural Earth 50m, downloaded on
+first use). The log of step 01 (`data/processed/01_select_fixes.log`) records
+the SHA-256 of the ROCLOUD files, so that results can be tied to the exact
+release.
 
 ## Reproduce
 
