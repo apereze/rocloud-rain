@@ -23,6 +23,10 @@
 
 ### Added
 
+- P95 map (`figures/fig_p95_map.py`, method card, D022); step 04 writes the
+  number of TC extreme events per MSWEP cell (`extremes_grid.npz`). GLORYS
+  decision recorded (D023).
+
 - Step 03 (`workflow/03_p95.py`, `rocloud_rain.extremes.wet_percentile`): P95 of
   the wet 6-h windows per MSWEP cell, wet >= 0.25 mm and >= 1 mm. Step 04
   (`workflow/04_extremes.py`, `fix_extremes`): extreme cells per fix, quadrant

@@ -7,6 +7,8 @@ Reads   data/processed/fixes.csv (step 01), data/processed/mswep_6h_p95.nc
 Writes  data/interim/extremes_rings.npz  number of extreme cells per fix,
             quadrant and 50-km ring: ext_{all,land}_{main,sens}; keys storm_id,
             time; found
+        data/interim/extremes_grid.npz   number of extreme events of the TCs
+            in every MSWEP cell, 1998-2025, both thresholds (P95 map)
         data/interim/04_extremes.log
 
 An extreme cell of a fix: a MSWEP cell inside the footprint (same geometry as
@@ -29,6 +31,7 @@ from rocloud_rain.extremes import fix_extremes
 from rocloud_rain.geometry import QUADRANTS
 from rocloud_rain.io import read_flagged_fixes
 from rocloud_rain.rain import RingGrid
+from rocloud_rain.selection import quadrant_use
 
 RADIUS_COLUMNS = [f"r_{q}" for q in QUADRANTS]
 NAMES = ("ext_all_main", "ext_land_main", "ext_all_sens", "ext_land_sens")
@@ -61,6 +64,8 @@ def main() -> None:
     n_rings = int(np.ceil(rc["max_radius_km"] / width))
     out = {k: np.zeros((len(fixes), 4, n_rings), np.int32) for k in NAMES}
     found = np.zeros(len(fixes), bool)
+    use_q = quadrant_use(fixes, cfg["quadrants"]["main"])
+    grid_count = np.zeros((2, p_lat.size, p_lon.size), np.int32)
     log = []
 
     def say(msg: str) -> None:
@@ -87,6 +92,11 @@ def main() -> None:
             c = grid.fix_cells(data[k], fix["lat"], fix["lon"], radii)
             found[i] = True
             e = fix_extremes(c, p95, n_rings)
+            if c is not None:  # count per cell for the P95 map
+                use = c["inside"] & use_q[i][c["q"]]
+                thr = p95[:, c["rows"], c["cols"]]
+                for w in range(2):
+                    grid_count[w, c["rows"], c["cols"]] += use & (c["p"] > thr[w])
             for w, tag in enumerate(("main", "sens")):
                 out[f"ext_all_{tag}"][i] = e["all"][w]
                 out[f"ext_land_{tag}"][i] = e["land"][w]
@@ -106,6 +116,13 @@ def main() -> None:
         found=found,
         ring_width_km=width,
         **out,
+    )
+    np.savez_compressed(
+        data_dir / "interim" / "extremes_grid.npz",
+        lat=p_lat,
+        lon=p_lon,
+        count_main=grid_count[0],
+        count_sens=grid_count[1],
     )
     (data_dir / "interim" / "04_extremes.log").write_text(
         "\n".join(log) + "\n", encoding="utf-8"

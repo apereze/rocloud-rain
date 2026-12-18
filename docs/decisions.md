@@ -205,3 +205,21 @@ on a data disk, enter as symbolic links. `config/paths.example.yaml` holds
 these relative paths and works unchanged on any computer; `data/` is not
 versioned, the README says where to download each input.
 
+## D022. P95 map as in the draft (2026-12-17)
+
+Two maps as the P95 figure of the draft (navia_r, buda_r, configurar_mapa):
+(a) the P95 of the wet 6-h windows, now in mm per 6 h (the draft used a daily
+P95 of 2000-2024); (b) the number of extreme events of the TCs per cell, now
+counted inside the footprints of the sample with all quadrants. Step 04 also
+writes the count per MSWEP cell (`extremes_grid.npz`). The notes give the
+share of the P95 exceedances of each cell that happen under a TC footprint.
+
+## D023. GLORYS: the file prepared by Alejandro, 1998-2024 (2026-12-17)
+
+Mixed layer depth from `BR_GLORYS_mlotst_1993_2024.nc` (daily mlotst,
+1993-01-01 to 2024-12-31, 10-30N, 135-65W, 1/12 degree), prepared by Alejandro
+from the GLORYS12V1 reanalysis (cmems_mod_glo_phy_my_0.083deg_P1D-m, both
+parts from the reanalysis, no interim). No download of 2025: Fig. 10 covers
+1998-2024 and its climatology is 1998-2024. R1-R4 lie inside the file; maps
+or composites beyond 10-30N or 135-65W have no MLD.
+

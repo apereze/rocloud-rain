@@ -36,7 +36,7 @@ data/external/
 | Natural Earth | 10m cultural, admin 0 countries | naturalearthdata.com |
 | MSWEP | V3.16, 6-h accumulations May-November 1998-2025, built from the hourly product | GloH2O (registration) |
 | ERA5 | 1998-2025, 0-40N 140-55W, 1 degree | `python scripts/descargar_era5.py --root data/external/era5 ...` (Copernicus CDS) |
-| GLORYS12 | daily mixed layer depth | Copernicus Marine |
+| GLORYS12V1 | daily mixed layer depth (mlotst), reanalysis, 1993-2024 | Copernicus Marine, cmems_mod_glo_phy_my_0.083deg_P1D-m |
 
 The coastlines of the maps come from cartopy (Natural Earth 50m, downloaded on
 first use). The log of step 01 (`data/processed/01_select_fixes.log`) records
@@ -62,6 +62,7 @@ python figures/fig02_profiles.py
 python figures/fig03_seasonal_maps.py   # map: writes figures/fig03.png directly
 python figures/fig04_land_volume.py
 python figures/fig05_06_extremes.py
+python figures/fig_p95_map.py         # map: writes figures/fig_p95.png directly
 bash scripts/compilar_figuras.sh        # pgfplots figures: figures/tex/*.pdf, *.png
 ```
 
@@ -75,7 +76,7 @@ bash scripts/compilar_figuras.sh        # pgfplots figures: figures/tex/*.pdf, *
 | 4 | `figures/fig04_land_volume.py` | `figures/tex/fig04_log.tex` | `docs/methods/fig04.md` |
 | 5 | `figures/fig05_06_extremes.py` | `figures/tex/fig05.tex` | `docs/methods/fig05.md` |
 | 6 | `figures/fig05_06_extremes.py` | `figures/tex/fig06.tex` | `docs/methods/fig06.md` |
-| P95 map | – | – | to do |
+| P95 map | `figures/fig_p95_map.py` | matplotlib + cartopy | `docs/methods/fig_p95.md` |
 | 7-10 | – | – | waiting for ERA5 |
 
 ## Layout
