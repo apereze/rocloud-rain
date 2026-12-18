@@ -7,8 +7,8 @@ each intensity category contributes (section 3.2).
 
 ## Data and sample
 
-As Figure 5 (steps 03 and 04), all fixes and quadrants (D016); versions for all
-cells (`fig06_all`) and cells over land (`fig06_land`).
+As Figure 5 (steps 03 and 04), all fixes and quadrants (D016); all cells
+(`fig06.tex`, D019), cells over land as sensitivity (`fig06_land.tex`).
 
 ## Method
 
@@ -16,7 +16,8 @@ Histogram: % of the extreme events of each basin per 100-km bin of distance
 (from the 50-km rings of step 04), stacked by category; the bars of a panel
 add up to 100 %. Box: distances of all extreme events of the basin (ring
 centres, 50 km resolution): box = quartiles, line = median, whiskers = 5th
-and 95th percentiles, red circle = mean. Same y axis in both panels.
+and 95th percentiles, red circle = mean. Same y axis in both panels; x axis up
+to 1600 km (`extremes.hist_max_km`).
 
 ## Parameters
 
@@ -39,7 +40,7 @@ Distances are known to the 50-km ring (+-25 km). As Figure 5.
 
 ```bash
 python figures/fig05_06_extremes.py
-bash scripts/compilar_figuras.sh fig06_all fig06_land
+bash scripts/compilar_figuras.sh fig06 fig06_land
 ```
 
 ## Caption
@@ -52,4 +53,4 @@ distances, whiskers at the 5th and 95th percentiles, red circle the mean.
 
 ## History
 
-D016, D018.
+D016, D018, D019.

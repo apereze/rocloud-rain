@@ -12,8 +12,8 @@ sample, May-November 1998-2025.
 
 ## Sample
 
-All fixes and quadrants (D016). Two versions: all cells of the footprint
-(`fig05_all`) and only cells over the land of the selection (`fig05_land`).
+All fixes and quadrants (D016). All cells of the footprint (`fig05.tex`,
+D019); the version with cells over land (`fig05_land.tex`) is a sensitivity.
 
 ## Method
 
@@ -36,7 +36,7 @@ ring_width_km 200, ring_max_km 1000); `quadrants.main`; `categories_kt`.
 
 ## Units and normalisation
 
-% of the extreme events of each panel. Number of events under each panel.
+% of the extreme events of each panel. Number of events per panel in the notes.
 Outer rings cover more area; the notes give, per 200-km ring, the % of the
 footprint cells that are extreme, which corrects for area.
 
@@ -56,7 +56,7 @@ many events. Fixes 6 h apart can share the same rain.
 python workflow/03_p95.py
 python workflow/04_extremes.py
 python figures/fig05_06_extremes.py
-bash scripts/compilar_figuras.sh fig05_all fig05_land
+bash scripts/compilar_figuras.sh fig05 fig05_land
 ```
 
 ## Caption
@@ -66,8 +66,8 @@ their wet-window P95) inside the ROCLOUD footprint of the TCs of the sample
 (May-November 1998-2025), by quadrant and 200-km ring from the centre (the
 outer ring is >= 1000 km), for the North Atlantic (a-d) and the eastern North
 Pacific (e-h) and each intensity category. Colours: % of the extreme events
-of each panel; n: number of events.
+of each panel.
 
 ## History
 
-D016, D018.
+D016, D018, D019.

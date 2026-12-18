@@ -191,7 +191,7 @@ def main() -> None:
         r_last = max(
             pd.read_csv(out / f"fig06_hist_{dom}_{b}.csv")["r"].max() for b in BASINS
         )
-        xmax = int(hb * np.ceil(1.05 * r_last / hb))
+        xmax = min(int(hb * np.ceil(1.05 * r_last / hb)), int(ex["hist_max_km"]))
         y_top = max(
             pd.read_csv(out / f"fig06_hist_{dom}_{b}.csv")[cats].sum(axis=1).max()
             for b in BASINS

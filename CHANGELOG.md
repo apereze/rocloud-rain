@@ -20,7 +20,8 @@
   (`workflow/04_extremes.py`, `fix_extremes`): extreme cells per fix, quadrant
   and ring, all and over land. Figures 5 and 6 (`figures/fig05_06_extremes.py`,
   `figures/tex/body_fig05.tex`, `body_fig06.tex` and the wrappers
-  `fig05_{all,land}.tex`, `fig06_{all,land}.tex`), method cards, D018.
+  `fig05.tex`, `fig06.tex` and land versions `fig05_land.tex`, `fig06_land.tex`),
+  method cards, D018, D019.
 
 - Figure 4 (`figures/fig04_land_volume.py`, `figures/tex/fig04.tex`): Rp against
   the rain volume over land in the footprint; share of the rain beyond 500 km

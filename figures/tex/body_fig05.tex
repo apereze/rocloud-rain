@@ -45,18 +45,16 @@
   \foreach \c/\i in {TD/0, TS/1, Ha/2, Hb/3}{
     \pgfmathtruncatemacro{\n}{\l + \i}
     \node[anchor=north east, font=\scriptsize\bfseries] at
-      ($(p\b\c) + (-0.65\R, \R + 0.05cm)$)
+      ($(p\b\c) + (-0.78\R, \R + 0.12cm)$)
       {(\ifcase\n a\or b\or c\or d\or e\or f\or g\or h\fi)};
-    \node[anchor=north, font=\scriptsize, color=black!70] at
-      ($(p\b\c) + (0, -\R - 0.08cm)$)
-      {$n$ = \csname total\b\c\endcsname};}}
+}}
 % guide on the first panel: quadrants and ring limits
 \foreach \a/\q in {45/NE, 135/NW, 225/SW, 315/SE}{
-  \node[font=\tiny, color=black!70] at ($(pNATD) + (\a:\R + 0.28cm)$) {\q};}
+  \node[font=\tiny, color=black!70] at ($(pNATD) + (\a:\R + 0.22cm)$) {\q};}
 \foreach \k/\d in {1/200, 3/600, 5/1000}{
-  \node[font=\tiny, anchor=south, inner sep=0.5pt, fill=white, fill opacity=0.85,
-    text opacity=1] at ($(pNATD) + (0:\k*\R/\nrings)$) {\d};}
-\node[font=\tiny, anchor=north, inner sep=0.5pt] at ($(pNATD) + (0:\R)$) {km};
+  \node[font=\tiny, anchor=north, inner sep=0.6pt, fill=white] at
+    ($(pNATD) + (0:\k*\R/\nrings) + (0,-0.03cm)$) {\d};}
+\node[font=\tiny, anchor=west, inner sep=0.6pt] at ($(pNATD) + (0:\R)$) {km};
 % colour bar
 \pgfmathtruncatemacro{\ncls}{\cbmax/\cbstep}
 \begin{scope}[shift={($(pEPTD) + (0.1*\dx, -\R - 1.05cm)$)}]
@@ -66,7 +64,7 @@
     \fill[cb\j, draw=black, line width=0.3pt] (\j*\w, 0) rectangle ++(\w, 0.28cm);
     \pgfmathsetmacro{\v}{\j*\cbstep}
     \node[anchor=north, font=\scriptsize] at (\j*\w, -0.02cm)
-      {\pgfmathprintnumber[fixed, precision=0]{\v}};}
+      {\pgfmathprintnumber[fixed, precision=0, assume math mode=true]{\v}};}
   \node[anchor=north, font=\scriptsize] at (\ncls*\w, -0.02cm) {\cbmax};
   \node[anchor=north, font=\footnotesize] at (0.5*\ncls*\w, -0.38cm)
     {Extreme events of the panel in each sector (\%)};

@@ -174,3 +174,13 @@ equal widths, lipari colours) with the normalisation its caption states
 panels. Both figures are produced for all cells and for land cells, so that
 Figs 5 and 6 can share one domain (the draft mixed them).
 
+## D019. Figures 5-6 use all cells of the footprint (2026-12-17)
+
+Adolfo chose the domain "all" for both figures (`fig05.tex`, `fig06.tex`):
+over land, the position of the coast relative to the track dominates (in the
+eastern Pacific most land extremes fall in the NE quadrant because Mexico lies
+there), so the land version mixes geography with storm structure. The land
+versions stay as sensitivity (`fig05_land.tex`, `fig06_land.tex`) and their
+numbers go to the text. The number of events per panel is no longer printed
+in Fig. 5 (it is in the notes); the x axis of Fig. 6 ends at 1600 km.
+
