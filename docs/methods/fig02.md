@@ -13,7 +13,8 @@ May-November 1998-2025; ROCLOUD 3.0.0 quadrant radii; step 01 sample.
 ## Sample
 
 Fixes with `in_sample` and a 6-h window in the files (step 02 log). Only the
-quadrants whose radius comes from clouds (letter C of radius_source, D007).
+all quadrants (cloud or r_out, D016); cloud quadrants only as sensitivity in the
+notes.
 
 ## Method
 
@@ -27,7 +28,7 @@ quadrants whose radius comes from clouds (letter C of radius_source, D007).
 2. Rate of a ring for a group of fixes and quadrants:
    R_k = sum V / sum A / 6 h (mm h-1), an area-weighted mean that includes dry
    cells.
-3. Panels (a-b): each quadrant separately; panels (c-d): the cloud quadrants of
+3. Panels (a-b): each quadrant separately; panels (c-d): the four quadrants of
    each fix pooled, by category.
 4. A ring is drawn only where at least `min_fixes_per_ring` fixes have area in
    it; beyond the footprint nothing is added (no zeros).
@@ -39,8 +40,9 @@ quadrants whose radius comes from clouds (letter C of radius_source, D007).
 
 ## Units and normalisation
 
-Rate in mm h-1 (6-h accumulation / 6). Distance in km; points at ring centres
-(25, 75, ... km).
+Rate in mm h-1: the 6-h accumulation divided by 6, i.e. the mean rate over the
+window, not an hourly intensity (hourly peaks inside the window are higher).
+Distance in km; points at ring centres (25, 75, ... km).
 
 ## Uncertainty and sample size
 
@@ -50,7 +52,8 @@ outer part of each curve rests on the largest storms only.
 ## Limitations
 
 The outer rings are conditional on storm size: only storms that extend that
-far contribute. Rings truncated by the MSWEP domain (5-35N, 140-60W) use the
+far contribute (the slight rise of NA RNW and RSW beyond ~800 km comes from
+the largest storms only). Rings truncated by the MSWEP domain (5-35N, 140-60W) use the
 cells available. Fixes of the same storm are not independent.
 
 ## Reproduce
@@ -63,13 +66,13 @@ bash scripts/compilar_figuras.sh fig02
 
 ## Caption
 
-Figure 2. Radial profiles of rain rate (mm h-1) of the tropical cyclones of the
-sample (May-November 1998-2025), from MSWEP V3.16 6-h accumulations inside the
-area defined by the ROCLOUD quadrant radii, in rings of 50 km. (a-b) By
+Figure 2. Radial profiles of the 6-h mean rain rate (mm h-1; 6-h accumulation
+divided by 6) of the tropical cyclones of the sample (May-November 1998-2025),
+from MSWEP V3.16 inside the area defined by the ROCLOUD quadrant radii, in
+rings of 50 km. (a-b) By
 quadrant for the North Atlantic and the eastern North Pacific; (c-d) by
-intensity category. Only quadrants whose radius comes from clouds are used;
-rings with fewer than 30 fixes are not shown.
+intensity category. Rings with fewer than 30 fixes are not shown.
 
 ## History
 
-D007, D013.
+D007, D013, D016.

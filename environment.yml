@@ -27,6 +27,7 @@ dependencies:
   - pyyaml
   - matplotlib
   - cartopy
+  - cmcrameri        # colour maps of the draft (navia, vik, roma)
   - poppler          # pdftoppm: PNG of the pgfplots figures for Word
   # development
   - pytest

@@ -15,6 +15,26 @@
 
 ### Added
 
+- Step 03 (`workflow/03_p95.py`, `rocloud_rain.extremes.wet_percentile`): P95 of
+  the wet 6-h windows per MSWEP cell, wet >= 0.25 mm and >= 1 mm. Step 04
+  (`workflow/04_extremes.py`, `fix_extremes`): extreme cells per fix, quadrant
+  and ring, all and over land. Figures 5 and 6 (`figures/fig05_06_extremes.py`,
+  `figures/tex/body_fig05.tex`, `body_fig06.tex` and the wrappers
+  `fig05_{all,land}.tex`, `fig06_{all,land}.tex`), method cards, D018.
+
+- Figure 4 (`figures/fig04_land_volume.py`, `figures/tex/fig04.tex`): Rp against
+  the rain volume over land in the footprint; share of the rain beyond 500 km
+  with bootstrap intervals over storms (`statistics` in the configuration);
+  step 02 stores land area and land rain per fix, quadrant and ring
+  (`LandMask.grid_mask`, cached `land_mask_mswep.npz`); D015.
+- One rule for quadrants (D016): all quadrants and fixes in every figure, cloud
+  only as sensitivity in the notes (`quadrants.main`, `quadrants.sensitivity`,
+  `selection.quadrant_use`, `selection.fix_use`).
+
+- Figure 3 (`figures/fig03_seasonal_maps.py`): seasonal maps of rain rate, Rp, A,
+  S, D; step 02 also writes `rain_season_grid.npz` (`rocloud_rain.rain.SeasonGrid`);
+  map helpers of the draft in `rocloud_rain.maps` (C67); cmcrameri; D014.
+
 - Step 02 (`workflow/02_rain_per_fix.py`, `rocloud_rain.rain`): MSWEP 6 h rain per
   fix, quadrant and 50 km ring inside the ROCLOUD footprint (area, rain, wet
   area, wet rain, cells), tests; Figure 2 (`figures/fig02_profiles.py`,

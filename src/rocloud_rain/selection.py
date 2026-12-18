@@ -113,3 +113,27 @@ def sample_summary(df: pd.DataFrame) -> pd.DataFrame:
     return pd.concat([table, totals], ignore_index=True).sort_values(
         ["basin", "category"]
     )
+
+
+def quadrant_use(df: pd.DataFrame, mode: str) -> np.ndarray:
+    """Quadrants that enter an analysis, (n, 4) booleans in the order r_ne..r_se.
+
+    all         every quadrant with a radius (cloud or r_out, D016)
+    cloud_only  quadrants whose radius comes from clouds (letter C)
+    """
+    radii = np.isfinite(df[RADIUS_COLUMNS].to_numpy(float))
+    if mode == "all":
+        return radii
+    if mode == "cloud_only":
+        source = df["radius_source"].fillna("WWWW").str.pad(4, fillchar="W")
+        cloud = np.column_stack([source.str[i].eq("C") for i in range(4)])
+        return radii & cloud
+    raise ValueError(f"quadrant mode must be all or cloud_only: {mode}")
+
+
+def fix_use(df: pd.DataFrame, mode: str) -> np.ndarray:
+    """Fixes that enter an analysis of whole-storm quantities (Rp, A, S, D, V).
+
+    all: every fix with its four radii; cloud_only: CCCC fixes.
+    """
+    return quadrant_use(df, mode).all(axis=1)

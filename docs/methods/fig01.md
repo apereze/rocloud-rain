@@ -18,9 +18,10 @@ Fixes with `in_sample` (step 01, `docs/methods/sample.md`): May-November
 footprint reaches land. Numbers by category and basin in
 `figures/data/fig01_labels.tex` and `fig01_notes.txt`.
 
-- Upper row: each quadrant radius only where that quadrant comes from clouds
-  (letter C of radius_source); n differs between quadrants (D007).
-- Lower row: A, D and S of the fixes with four cloud quadrants (CCCC).
+- Upper row: the four quadrant radii of every fix (from clouds or, where a
+  quadrant has none, r_out of the W06 profile; D016).
+- Lower row: A, D and S of every fix with the metric.
+- Sensitivity (notes): cloud quadrants only and CCCC fixes.
 
 ## Method
 
@@ -43,13 +44,13 @@ arrow.
 ## Uncertainty and sample size
 
 Number of fixes per basin under each title (upper row: fixes of the category;
-lower row: CCCC fixes). The box plots show spread; no test is drawn.
+lower row: fixes with the metric). The box plots show spread; no test is drawn.
 
 ## Limitations
 
 Fixes of the same storm are not independent. Radii of quadrants without cloud
-(r_out of the W06 profile) are left out, so weak systems with poor cloud
-organisation are under-represented in the quadrants they lack.
+are the r_out of the W06 profile, a dynamical outer size; the notes give the
+medians with cloud quadrants only.
 
 ## Reproduce
 
@@ -61,17 +62,16 @@ bash scripts/compilar_figuras.sh fig01
 
 ## Caption
 
-Figure 1. Structure of the tropical cyclones whose cloud shield reaches
+Figure 1. Structure of the tropical cyclones whose ROCLOUD footprint reaches
 Mexico, Central America or the Caribbean (May-November 1998-2025), by
 intensity category and basin (purple: North Atlantic; green: eastern North
-Pacific). (a-d) Quadrant radii (RNE, RNW, RSW, RSE), using only quadrants
-whose radius comes from clouds. (e-h) Asymmetry (A), dispersion (D) and
-solidity (S) of fixes with the four radii from clouds; arrows give the number
+Pacific). (a-d) Quadrant radii (RNE, RNW, RSW, RSE). (e-h) Asymmetry (A),
+dispersion (D) and solidity (S); arrows give the number
 of D values above 1.5. Boxes: quartiles and median; whiskers: 1.5 times the
 interquartile range; circles: mean; crosses: outliers. Numbers under each title
 are the fixes of each basin.
 
 ## History
 
-D007 (quadrants without cloud), D010-D011 (sample), D012 (changes to the figure
+D007, D016 (quadrants without cloud), D010-D011 (sample), D012 (changes to the figure
 of the draft).

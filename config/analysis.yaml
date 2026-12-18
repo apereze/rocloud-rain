@@ -37,10 +37,13 @@ land:
   max_island_distance_km: 150       # islands of continental countries farther away are dropped
 
 # C52: quadrants without cloud (letter W in radius_source take r_out)
+# D016 (17 Dec): the ROCLOUD radius is the outer size of the TC, from clouds or,
+# where a quadrant has none, from r_out of the W06 profile. Every quadrant and
+# every fix enter the main analysis; cloud quadrants only (C) and CCCC fixes are
+# the sensitivity reported in the notes of each figure.
 quadrants:
-  per_quadrant: cloud_only          # profiles and extremes by quadrant
-  rp_based: cccc                    # main analysis of Rp (Fig. 4)
-  rp_based_sensitivity: all
+  main: all                         # all | cloud_only
+  sensitivity: cloud_only
 
 # Maximum sustained wind (1-min, kt); intervals are [lower, upper)
 categories_kt:
@@ -59,15 +62,33 @@ rainfall:
   profile_max_km: 2000        # x axis of Fig. 2, as in the draft
   min_fixes_per_ring: 30      # a profile point needs this many fixes with area in the ring
   normalized_radius_max: 1.5  # r* = r / R_q (C54)
+  seasons:                    # Fig. 3, as in the draft
+    May-Jun: [5, 6]
+    Jul-Sep: [7, 8, 9]
+    Oct-Nov: [10, 11]
+  map_bin_deg: 1.0            # Fig. 3 cells
+  map_min_fixes: 2            # a Fig. 3 cell needs this many fixes (17 dic)
+  fixed_radius_km: 500        # traditional fixed radius (section 2.2) for the text figures
+  fig04_log_min_km3: 0.001    # lower end of the log axis of Fig. 4 (1e6 m3 per 6 h)
+
+# Confidence intervals: bootstrap over storms (fixes of a storm are not independent)
+statistics:
+  bootstrap_n: 2000
+  ci_percent: 95
+  seed: 20261217
 
 extremes:
   percentile: 95
   timescale_h: 6              # C06
   percentile_variable: p_wet_raw    # C06, 17 dic: no sufficiency filter
-  wet_threshold_mm: 0.25            # C28: per 6 h (= 1 mm/d)
-  wet_threshold_sensitivity_mm: 1.0 # ITCHI definition
+  wet_threshold_mm: 0.25            # C28: per 6 h, the 1 mm/d of ETCCDI as a rate
+  wet_threshold_sensitivity_mm: 1.0 # comparison (17 Dec)
+  quantile_method: median_unbiased  # Hyndman and Fan type 8 (numpy)
+  band_rows: 10               # step 03 reads MSWEP in bands of rows (~3 GB peak)
   domains: [all, land]        # both versions are produced (E13)
-  ring_width_km: 200
+  ring_width_km: 200          # Fig. 5 rings
+  ring_max_km: 1000           # Fig. 5: last ring is >= this
+  hist_bin_km: 100            # Fig. 6 bins
 
 # lon_min, lon_max, lat_min, lat_max; the only definition used by every figure (E24)
 regions:

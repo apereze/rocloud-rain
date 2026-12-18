@@ -1,0 +1,64 @@
+% Body of Figure 6 (distance of the extreme events from the centre). Loaded by
+% fig06_all.tex and fig06_land.tex, which set \domain. Data written by
+% figures/fig05_06_extremes.py: % of the extreme events of each basin per
+% 100-km bin, stacked by category, and the box of the distances.
+\documentclass[border=3pt]{standalone}
+\input{style}
+\usetikzlibrary{calc}
+\input{../data/fig06_box_\domain}
+
+% box of the distances in a thin axis: whiskers p5-p95, box quartiles,
+% line median, red circle mean. #1 = basin (NA, EP)
+\newcommand{\distbox}[1]{%
+  \edef\vals{\csname box#1\endcsname}%
+  \expandafter\parsebox\vals\relax
+  \draw[black!70, line width=0.6pt] (axis cs:\bP,0) -- (axis cs:\bA,0)
+    (axis cs:\bC,0) -- (axis cs:\bQ,0)
+    (axis cs:\bP,-0.25) -- (axis cs:\bP,0.25) (axis cs:\bQ,-0.25) -- (axis cs:\bQ,0.25);
+  \draw[black!70, fill=black!12, line width=0.6pt]
+    (axis cs:\bA,-0.45) rectangle (axis cs:\bC,0.45);
+  \draw[black, line width=1.1pt] (axis cs:\bM,-0.45) -- (axis cs:\bM,0.45);
+  \node[circle, fill=red!80!black, draw=black, inner sep=1.4pt, line width=0.3pt]
+    at (axis cs:\bX,0) {};}
+\def\parsebox#1/#2/#3/#4/#5/#6\relax{%
+  \def\bP{#1}\def\bA{#2}\def\bM{#3}\def\bC{#4}\def\bQ{#5}\def\bX{#6}}
+
+\pgfplotsset{
+  rr/stack/.style={ybar stacked, bar width=100, draw=black!35, line width=0.2pt},
+}
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[
+  rr/base,
+  group style={group size=2 by 2, horizontal sep=0.9cm, vertical sep=0.12cm,
+    x descriptions at=edge bottom, group name=fig},
+  width=0.49\figdouble, height=5.4cm,
+  xmin=0, xmax=\xmaxH, xmajorgrids,
+]
+\nextgroupplot[title={\panel{a} North Atlantic}, ymin=0, ymax=\ymaxH,
+  ylabel={Extreme events (\%)},
+  legend to name=catlegend6, legend columns=4,
+  legend style={/tikz/every even column/.append style={column sep=0.5cm}}]
+\foreach \c/\col in {TD/scatTD, TS/scatTS, H12/scatH12, H35/scatH35}{
+  \edef\temp{\noexpand\addplot[rr/stack, fill=\col]
+    table[x=r, y=\c, col sep=comma] {../data/fig06_hist_\domain_NA.csv};}
+  \temp}
+\legend{Tropical depressions, Tropical storms, {Hurricanes, cat.\ 1--2},
+  {Hurricanes, cat.\ 3--5}}
+\nextgroupplot[title={\panel{b} Eastern North Pacific}, ymin=0, ymax=\ymaxH]
+\foreach \c/\col in {TD/scatTD, TS/scatTS, H12/scatH12, H35/scatH35}{
+  \edef\temp{\noexpand\addplot[rr/stack, fill=\col]
+    table[x=r, y=\c, col sep=comma] {../data/fig06_hist_\domain_EP.csv};}
+  \temp}
+\nextgroupplot[height=2.4cm, ymin=-1, ymax=1, ytick=\empty, ymajorgrids=false,
+  xlabel={Distance from the centre (km)}]
+\distbox{NA}
+\nextgroupplot[height=2.4cm, ymin=-1, ymax=1, ytick=\empty, ymajorgrids=false,
+  xlabel={Distance from the centre (km)}]
+\distbox{EP}
+\end{groupplot}
+\node[anchor=north, font=\scriptsize] at
+  ($(fig c1r2.south west)!0.5!(fig c2r2.south east) + (0,-0.95cm)$)
+  {\pgfplotslegendfromname{catlegend6}};
+\end{tikzpicture}
+\end{document}

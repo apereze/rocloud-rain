@@ -116,3 +116,61 @@ about three times too large); (3) area-weighted means; (4) rings beyond the
 footprint are not filled with zeros and a ring needs at least 30 fixes.
 Distances on a sphere as in D010.
 
+## D014. Figure 3 keeps its 3 x 5 maps; column 1 is the mean rain rate (2026-12-17)
+
+Same seasons, variables, 1 degree cells, extent and colour maps as the draft,
+drawn with the ported funciones_ape helpers. Column 1 now shows what its
+caption and the text call "average precipitation": the 6-h mean rain rate of
+each cell while it is inside a TC footprint (cloud quadrants). The code of the
+draft plotted the mean of the extreme 3-h values instead, without units.
+Columns 2-5 use all fixes of the sample, as the draft (see D016). A cell needs at least 2 fixes (the draft
+drew single fixes; 3 removed ~60 % of the cells of May-Jun and Oct-Nov).
+Colour ranges fitted to the data (Rp 400-900 km, A, S, D 0.2-0.8, arrows
+beyond) so that the contrasts are visible; titles "Mean ..." in bold as the
+draft; lower-case panel letters as Figs 1-2; longitude ticks 120, 100, 80 W.
+
+## D015. Figure 4: rain volume over land against Rp (2026-12-17)
+
+The figure keeps the two scatter panels of the draft (NA, EP; Rp on x; one
+point per fix coloured by category; linear axes). Its y axis, millimetres
+summed over grid cells with a hidden filter below 2000, becomes the rain
+volume over the land of the selection inside the footprint, V_land = sum(P a)
+in km3 per 6 h, for the fixes whose footprint covers land: the rain that the
+ROCLOUD area can bring to Mexico, Central America and the Caribbean (Adolfo,
+17 Dec). The share of the footprint rain (all and over land) beyond 500 km, the
+fixed radius of the methods cited in section 2.2, goes to the text with 95 %
+intervals from a bootstrap over storms (fixes of a storm resampled together).
+
+## D016. One rule for quadrants: the ROCLOUD radius is the outer size (2026-12-17)
+
+ROCLOUD measures the farthest cloud, but the article uses its radius as the
+outer size of the cyclone: from clouds or, in a quadrant without cloud, from
+r_out of the W06 profile. Rain is therefore sought inside the whole potential
+area, even where there is no deep convection. Every quadrant and every fix
+enter all figures (`quadrants.main: all`); cloud quadrants only and CCCC fixes
+are the sensitivity given in the notes (`quadrants.sensitivity`). Replaces the
+cloud-only rule of D007 and the exception written in D014.
+
+## D017. Colours of Figs 3 and 4 (2026-12-17)
+
+Fig. 3: Rp in the sequential Crameri batlow, because the white centre of vik
+(600-700 km) could not be told apart from the empty cells. Fig. 4: the
+contrasting categorical palette of the draft (Spectral) with marks growing
+with intensity; the brown palette of Fig. 2 made the dense scatter unreadable.
+A logarithmic version of Fig. 4 is also produced (fig04_log.tex) for Adolfo to
+choose.
+
+## D018. Extremes and Figures 5-6 (2026-12-17)
+
+Threshold: P95 of the wet 6-h windows of each MSWEP cell, 1998-2025, wet >=
+0.25 mm (the 1 mm/d of ETCCDI, Zhang et al. 2011, as a rate) and >= 1 mm for
+comparison (Adolfo: ITCHI no longer uses percentiles, so no need to match it).
+An extreme event is a footprint cell above its P95 at the time of the fix
+(steps 03-04). Fig. 5 keeps the polar sectors of the draft (rings of 200 km,
+equal widths, lipari colours) with the normalisation its caption states
+(% of the events of the panel; the draft code normalised each quadrant to
+100 %). Fig. 6 keeps the stacked histogram by category and the box below
+(whiskers at 5-95 %, mean as a red circle), with the same y axis in both
+panels. Both figures are produced for all cells and for land cells, so that
+Figs 5 and 6 can share one domain (the draft mixed them).
+

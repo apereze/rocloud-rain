@@ -6,14 +6,19 @@
 Reads   data/processed/fixes.csv (step 01), MSWEP 6 h mswep_v3_6h_YYYY.nc
         (precipitation in mm over (T-6 h, T], lat ascending)
 Writes  data/interim/rain_rings.npz   per fix, quadrant and ring of 50 km:
-            area, rain (mm km2), wet_area, wet_rain, ncell; keys storm_id, time
+            area, rain (mm km2), wet_area, wet_rain, ncell, land_area,
+            land_rain (cells over land); keys storm_id, time
+        data/interim/rain_season_grid.npz  per season and MSWEP cell: rain,
+            area and cover of the quadrants of quadrants.main (Fig. 3)
+        data/interim/land_mask_mswep.npz   land of the selection on the MSWEP grid
         data/interim/02_rain_per_fix.log
 
 The fix at T takes the accumulation ending at T (C05). A cell enters when its
 distance is within the radius of its own quadrant (rocloud_rain.rain). All
-quadrants are stored; which ones a figure uses (cloud only, D007) is decided
-by the figure script. Rings: k * ring_width_km <= r < (k + 1) * ring_width_km,
-up to max_radius_km.
+quadrants are stored; which ones a figure uses (quadrants.main, D016) is
+decided by the figure script. Land: the land of the selection (step 01:
+Mexico, Central America, Caribbean, without remote islands), cell centres.
+Rings: k * ring_width_km <= r < (k + 1) * ring_width_km, up to max_radius_km.
 """
 
 from __future__ import annotations
@@ -26,9 +31,10 @@ import numpy as np
 import pandas as pd
 
 from rocloud_rain.config import ROOT, load_config
-from rocloud_rain.geometry import QUADRANTS
+from rocloud_rain.geometry import QUADRANTS, load_land
 from rocloud_rain.io import read_flagged_fixes
-from rocloud_rain.rain import FIELDS, RingGrid
+from rocloud_rain.rain import FIELDS, RingGrid, SeasonGrid
+from rocloud_rain.selection import quadrant_use
 
 RADIUS_COLUMNS = [f"r_{q}" for q in QUADRANTS]
 
@@ -47,6 +53,18 @@ def load_year(path: Path):
     if lat[0] > lat[-1]:
         lat, data = lat[::-1], data[:, ::-1, :]
     return times, lat, lon, data
+
+
+def land_on_grid(cfg, lat, lon, out_dir: Path) -> np.ndarray:
+    """Land mask of the selection on the MSWEP grid, cached in data/interim."""
+    cache = out_dir / "land_mask_mswep.npz"
+    if cache.exists():
+        z = np.load(cache)
+        if np.array_equal(z["lat"], lat) and np.array_equal(z["lon"], lon):
+            return z["land"]
+    land = load_land(cfg).grid_mask(lat, lon)
+    np.savez_compressed(cache, lat=lat, lon=lon, land=land)
+    return land
 
 
 def main() -> None:
@@ -72,6 +90,8 @@ def main() -> None:
     shape = (len(fixes), 4, n_rings)
     sums = {k: np.zeros(shape, np.float32) for k in FIELDS}
     found = np.zeros(len(fixes), bool)
+    use_q = quadrant_use(fixes, cfg["quadrants"]["main"])
+    season, land = None, None
     log = []
 
     def say(msg: str) -> None:
@@ -86,16 +106,22 @@ def main() -> None:
             continue
         t1 = time.time()
         times, lat, lon, data = load_year(path)
-        grid = RingGrid(lat, lon, width, n_rings, wet_mm)
+        if land is None:
+            land = land_on_grid(cfg, lat, lon, out_dir)
+            say(f"land cells on the MSWEP grid: {int(land.sum())}")
+        grid = RingGrid(lat, lon, width, n_rings, wet_mm, land=land)
+        if season is None:
+            season = SeasonGrid(grid, rain_cfg["seasons"])
         where = pd.Series(np.arange(len(times)), index=times)
         n_ok = 0
         for i, fix in group.iterrows():
             k = where.get(fix["time"])
             if k is None or not np.isfinite(data[k]).any():
                 continue
-            s = grid.fix_rings(
-                data[k], fix["lat"], fix["lon"], fix[RADIUS_COLUMNS].to_numpy(float)
-            )
+            radii = fix[RADIUS_COLUMNS].to_numpy(float)
+            cells = grid.fix_cells(data[k], fix["lat"], fix["lon"], radii)
+            s = grid.fix_rings(data[k], fix["lat"], fix["lon"], radii, cells=cells)
+            season.add(cells, fix["time"].month, use_q[i])
             for name in FIELDS:
                 sums[name][i] = s[name]
             found[i] = True
@@ -120,6 +146,16 @@ def main() -> None:
         ring_width_km=width,
         **sums,
     )
+    if season is not None:
+        np.savez_compressed(
+            out_dir / "rain_season_grid.npz",
+            lat=grid.lat,
+            lon=grid.lon,
+            seasons=np.array(season.names),
+            rain=season.rain.astype(np.float32),
+            area=season.area.astype(np.float32),
+            cover=season.cover,
+        )
     (out_dir / "02_rain_per_fix.log").write_text("\n".join(log) + "\n", "utf-8")
 
 

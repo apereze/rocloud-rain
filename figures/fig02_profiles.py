@@ -10,8 +10,9 @@ Writes  figures/data/fig02_quadrants_{NA,EP}.csv   rate and n per ring and quadr
 
 Rate of a ring = sum of (6-h accumulation x cell area) / sum of cell area / 6 h,
 over every fix and cell of the group: an area-weighted mean rate in mm h-1,
-dry cells included. Only quadrants whose radius comes from clouds (letter C of
-radius_source, D007) enter, both in the quadrant and in the category profiles.
+dry cells included. Quadrants as quadrants.main (D016: all quadrants, cloud or
+r_out), both in the quadrant and in the category profiles; the notes repeat
+the peaks with quadrants.sensitivity (cloud quadrants only).
 A ring is drawn only where at least min_fixes_per_ring fixes have area in it;
 beyond that the curve stops (no zeros are added beyond the footprint).
 """
@@ -24,21 +25,22 @@ import pandas as pd
 from rocloud_rain.config import ROOT, load_config
 from rocloud_rain.geometry import QUADRANTS
 from rocloud_rain.io import read_flagged_fixes
+from rocloud_rain.selection import quadrant_use
 
 BASINS = ["NA", "EP"]
 HOURS = 6.0  # accumulation window
 
 
 def nice_max(x: float) -> float:
-    """Upper axis limit: next multiple of 1, 2 or 5 times a power of ten."""
+    """Upper axis limit: smallest 'round' value at least 5 % above x."""
     p = 10 ** np.floor(np.log10(x))
-    for m in (1, 2, 2.5, 5, 10):
+    for m in (1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10):
         if m * p >= x * 1.05:
             return m * p
     return 10 * p
 
 
-def load(cfg):
+def load(cfg, mode):
     data_dir = ROOT / cfg["paths"].get("data_dir", "data")
     z = np.load(data_dir / "interim" / "rain_rings.npz")
     keys = pd.DataFrame(
@@ -47,8 +49,7 @@ def load(cfg):
     keys["row"] = np.arange(len(keys))
     fixes = read_flagged_fixes(data_dir / "processed" / "fixes.csv")
     fx = keys.merge(fixes, on=["storm_id", "time"], how="left", validate="1:1")
-    source = fx["radius_source"].fillna("WWWW")
-    cloud = np.column_stack([source.str[i].eq("C") for i in range(4)])
+    cloud = quadrant_use(fx, mode)
     ok = z["found"] & fx["in_sample"].fillna(False).to_numpy(bool)
     return z, fx, cloud, ok
 
@@ -73,7 +74,9 @@ def main() -> None:
     rc = cfg["rainfall"]
     out = ROOT / "figures" / "data"
     out.mkdir(parents=True, exist_ok=True)
-    z, fx, cloud, ok = load(cfg)
+    mode, sens = cfg["quadrants"]["main"], cfg["quadrants"]["sensitivity"]
+    z, fx, cloud, ok = load(cfg, mode)
+    cloud_s = quadrant_use(fx, sens)
     width = float(z["ring_width_km"])
     n_ring = z["area"].shape[2]
     r_mid = (np.arange(n_ring) + 0.5) * width
@@ -83,8 +86,9 @@ def main() -> None:
 
     notes, ymax = [], {"q": 0.0, "c": 0.0}
 
-    def series(sel, weight, name, table):
+    def series(sel, weight, name, table, sel_s, weight_s):
         rate, n = profile(rain[sel], area[sel], weight[sel])
+        rate_s, _ = profile(rain[sel_s], area[sel_s], weight_s[sel_s])
         rate = np.where((n >= min_n) & keep_r, rate, np.nan)
         table[name] = rate
         table[f"n_{name}"] = n
@@ -96,24 +100,34 @@ def main() -> None:
             notes.append(
                 f"{name:4s} fixes={int(sel.sum()):5d} peak={rate[k]:6.2f} mm/h at "
                 f"{r_mid[k]:.0f} km; first ring < 1 mm/h at {r1} km; "
-                f"last ring with n>={min_n}: {r_mid[good][-1]:.0f} km"
+                f"last ring with n>={min_n}: {r_mid[good][-1]:.0f} km | "
+                f"{sens}: inner ring {rate_s[0]:.2f} mm/h"
             )
         return np.nanmax(rate) if good.any() else 0.0
 
     for basin in BASINS:
         in_basin = ok & fx["basin"].eq(basin).to_numpy()
         tq = pd.DataFrame({"r": r_mid})
-        notes.append(f"--- {basin}: quadrants (cloud quadrants only)")
+        notes.append(f"--- {basin}: quadrants ({mode})")
         for i, q in enumerate(QUADRANTS):
             only_q = np.zeros_like(cloud)
             only_q[:, i] = cloud[:, i]
-            m = series(in_basin & cloud[:, i], only_q, f"R{q.upper()}", tq)
+            only_s = np.zeros_like(cloud_s)
+            only_s[:, i] = cloud_s[:, i]
+            m = series(
+                in_basin & cloud[:, i],
+                only_q,
+                f"R{q.upper()}",
+                tq,
+                in_basin & cloud_s[:, i],
+                only_s,
+            )
             ymax["q"] = max(ymax["q"], m)
         tc = pd.DataFrame({"r": r_mid})
-        notes.append(f"--- {basin}: categories (cloud quadrants pooled)")
+        notes.append(f"--- {basin}: categories ({mode}, quadrants pooled)")
         for cat in cfg["categories_kt"]:
             sel = in_basin & fx["category"].eq(cat).to_numpy()
-            m = series(sel, cloud, cat, tc)
+            m = series(sel, cloud, cat, tc, sel, cloud_s)
             ymax["c"] = max(ymax["c"], m)
         tq[keep_r].to_csv(
             out / f"fig02_quadrants_{basin}.csv",

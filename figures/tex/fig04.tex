@@ -1,0 +1,48 @@
+% Figure 4: mean radius Rp against the rain volume over land inside the footprint,
+% per fix, North Atlantic (a) and eastern North Pacific (b), coloured by
+% intensity category. Data: figures/fig04_land_volume.py.
+\documentclass[border=3pt]{standalone}
+\input{style}
+\input{../data/fig04_labels}
+
+\pgfplotsset{
+  rr/dot/.style 2 args={only marks, mark=*, mark size=#2,
+    mark options={fill=#1, draw=black!55, line width=0.2pt, fill opacity=0.7,
+      draw opacity=0.7}},
+}
+% #1 file, #2 category key, #3 colour, #4 mark size
+\newcommand{\catdots}[4]{%
+  \addplot[rr/dot={#3}{#4}, discard if not={category}{#2}]
+    table[x=r_mean, y=land_volume, col sep=comma] {#1};}
+\newcommand{\basindots}[1]{%
+  \catdots{../data/fig04_#1.csv}{TD}{scatTD}{1.1pt}
+  \catdots{../data/fig04_#1.csv}{TS}{scatTS}{1.5pt}
+  \catdots{../data/fig04_#1.csv}{H12}{scatH12}{1.9pt}
+  \catdots{../data/fig04_#1.csv}{H35}{scatH35}{2.3pt}}
+
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[
+  rr/base,
+  group style={group size=2 by 1, horizontal sep=0.5cm, group name=fig,
+    y descriptions at=edge left},
+  width=0.5\figdouble, height=6.2cm,
+  xmin=0, xmax=\xmaxV, ymin=0, ymax=\ymaxV,
+  xlabel={Mean radius Rp (km)},
+  xmajorgrids,
+]
+\nextgroupplot[title={\panel{a} North Atlantic ({\nNA} fixes over land)},
+  ylabel={Rain volume over land (km\textsuperscript{3} per 6\,h)},
+  legend to name=catlegend, legend columns=4,
+  legend style={/tikz/every even column/.append style={column sep=0.5cm}}]
+\basindots{NA}
+\legend{Tropical depressions, Tropical storms, {Hurricanes, cat.\ 1--2},
+  {Hurricanes, cat.\ 3--5}}
+\nextgroupplot[title={\panel{b} Eastern North Pacific ({\nEP} fixes over land)}]
+\basindots{EP}
+\end{groupplot}
+\node[anchor=north, font=\scriptsize] at
+  ($(fig c1r1.south west)!0.5!(fig c2r1.south east) + (0,-0.85cm)$)
+  {\pgfplotslegendfromname{catlegend}};
+\end{tikzpicture}
+\end{document}

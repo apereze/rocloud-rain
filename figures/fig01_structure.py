@@ -8,9 +8,9 @@ Writes  figures/data/fig01_box_{radii,metrics}_{CAT}.csv  box statistics
         figures/data/fig01_labels.tex                      sample sizes for the titles
         figures/data/fig01_notes.txt                       numbers for text and caption
 
-Sample: fixes with in_sample. Upper row: each quadrant radius only where that
-quadrant comes from clouds (letter C of radius_source, D007); lower row:
-A, D and S of the fixes with four cloud quadrants (CCCC). Box plots: median,
+Sample: fixes with in_sample. Quadrants and fixes as quadrants.main (D016: all
+quadrants, cloud or r_out; all fixes). The notes repeat the medians with
+quadrants.sensitivity (cloud quadrants only, CCCC fixes). Box plots: median,
 quartiles, Tukey whiskers (last value within 1.5 IQR), mean as a circle.
 """
 
@@ -21,6 +21,7 @@ import pandas as pd
 
 from rocloud_rain.config import ROOT, load_config
 from rocloud_rain.io import read_flagged_fixes
+from rocloud_rain.selection import fix_use, quadrant_use
 
 QUADRANTS = ["ne", "nw", "sw", "se"]  # order of the letters of radius_source
 METRICS = ["asymmetry", "dispersion", "solidity"]
@@ -49,25 +50,24 @@ def box_stats(values: np.ndarray) -> dict:
     }
 
 
-def long_table(df: pd.DataFrame) -> pd.DataFrame:
+def long_table(df: pd.DataFrame, mode: str) -> pd.DataFrame:
     """One row per (fix, variable) with row = radii or metrics and x position."""
-    source = df["radius_source"].fillna("WWWW")
+    use_q = quadrant_use(df, mode)
+    use_f = fix_use(df, mode)
     parts = []
     for i, q in enumerate(QUADRANTS):
-        cloud = source.str[i].eq("C")
+        sel = df[use_q[:, i]]
         parts.append(
-            df.loc[cloud, ["basin", "category"]].assign(
-                row="radii",
-                var=f"R{q.upper()}",
-                pos=i + 1,
-                value=df.loc[cloud, f"r_{q}"],
+            sel[["basin", "category"]].assign(
+                row="radii", var=f"R{q.upper()}", pos=i + 1, value=sel[f"r_{q}"]
             )
         )
-    cccc = df[source.eq("CCCC")]
+    whole = df[use_f]
     for i, m in enumerate(METRICS):
+        sel = whole[np.isfinite(whole[m])]
         parts.append(
-            cccc[["basin", "category"]].assign(
-                row="metrics", var=m[0].upper(), pos=i + 1, value=cccc[m]
+            sel[["basin", "category"]].assign(
+                row="metrics", var=m[0].upper(), pos=i + 1, value=sel[m]
             )
         )
     return pd.concat(parts, ignore_index=True)
@@ -81,16 +81,17 @@ def main() -> None:
 
     df = read_flagged_fixes(data_dir / "processed" / "fixes.csv")
     df = df[df["in_sample"]]
-    long = long_table(df)
+    mode, sens = cfg["quadrants"]["main"], cfg["quadrants"]["sensitivity"]
+    long = long_table(df, mode)
+    long_sens = long_table(df, sens)
+    use_f = fix_use(df, mode)
 
     labels, notes = [], []
     for cat in cfg["categories_kt"]:
         sub = df[df["category"] == cat]
         for basin in BASINS:
             n_all = int((sub["basin"] == basin).sum())
-            n_cccc = int(
-                ((sub["basin"] == basin) & sub["radius_source"].eq("CCCC")).sum()
-            )
+            n_cccc = int(((sub["basin"] == basin) & use_f[df["category"] == cat]).sum())
             labels.append(f"\\newcommand{{\\n{MACRO[cat]}{basin}}}{{{n_all:,}}}")
             labels.append(f"\\newcommand{{\\nc{MACRO[cat]}{basin}}}{{{n_cccc:,}}}")
             labels.append(f"\\newcommand{{\\above{MACRO[cat]}{basin}}}{{0}}")
@@ -113,10 +114,16 @@ def main() -> None:
                         | {"clipped": clipped}
                     )
                     outl += [{"basin": basin, "x": x, "value": v} for v in shown]
+                    g2 = long_sens[
+                        (long_sens["category"] == cat)
+                        & (long_sens["basin"] == basin)
+                        & (long_sens["var"] == var)
+                    ]["value"]
                     notes.append(
                         f"{cat:4s} {basin} {var:3s} n={s['n']:5d} med={s['med']:8.2f} "
                         f"IQR=[{s['q1']:.2f}, {s['q3']:.2f}] mean={s['mean']:.2f} "
-                        f"outliers={s['outliers'].size} above_axis={clipped}"
+                        f"outliers={s['outliers'].size} above_axis={clipped} | "
+                        f"{sens}: n={g2.size} med={g2.median():.2f}"
                     )
             if row == "metrics":
                 for basin in BASINS:

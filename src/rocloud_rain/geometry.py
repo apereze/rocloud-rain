@@ -72,8 +72,22 @@ class LandMask:
         pts = np.column_stack([np.asarray(lon, float), np.asarray(lat, float)])
         inside = np.zeros(len(pts), bool)
         for path in self.paths:
-            inside |= path.contains_points(pts)
+            (x0, y0), (x1, y1) = path.vertices.min(axis=0), path.vertices.max(axis=0)
+            box = (
+                (pts[:, 0] >= x0)
+                & (pts[:, 0] <= x1)
+                & (pts[:, 1] >= y0)
+                & (pts[:, 1] <= y1)
+                & ~inside
+            )
+            if box.any():
+                inside[box] = path.contains_points(pts[box])
         return inside
+
+    def grid_mask(self, lat, lon) -> np.ndarray:
+        """Mask (lat, lon) of a regular grid: True where the cell centre is land."""
+        glon, glat = np.meshgrid(np.asarray(lon, float), np.asarray(lat, float))
+        return self.contains(glat.ravel(), glon.ravel()).reshape(glat.shape)
 
     def circle_touches(self, lat, lon, radius_km) -> np.ndarray:
         """True where the circle reaches land: centre on land or a vertex inside.

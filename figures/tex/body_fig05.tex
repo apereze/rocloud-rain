@@ -1,0 +1,75 @@
+% Body of Figure 5 (polar distribution of extreme events). Loaded by
+% fig05_all.tex and fig05_land.tex, which set \domain. Data written by
+% figures/fig05_06_extremes.py: one \sector per basin, category, quadrant and
+% 200-km ring, coloured by the % of the extreme events of the panel.
+\documentclass[border=3pt]{standalone}
+\input{style}
+\usetikzlibrary{calc}
+
+\newlength{\R}\setlength{\R}{1.65cm}          % radius of a panel
+\newcommand{\dx}{4.15cm}\newcommand{\dy}{4.0cm}  % spacing of the panels
+% centres of the panels (named coordinates pNATD ... pEPHb, set in the picture):
+% columns = categories, rows = basins
+
+% #1 panel key (basin + category: TD, TS, Ha = cat. 1-2, Hb = cat. 3-5),
+% #2 #3 angles, #4 ring index, #5 R,G,B
+\newcommand{\sector}[5]{%
+  \pgfmathsetlengthmacro{\rA}{#4*\R/\nrings}%
+  \pgfmathsetlengthmacro{\rB}{(#4+1)*\R/\nrings}%
+  \definecolor{sectorcol}{RGB}{#5}%
+  \begin{scope}[shift={(p#1)}]
+    \fill[sectorcol, draw=black, line width=0.35pt] (#2:\rA)
+      arc[start angle=#2, end angle=#3, radius=\rA] -- (#3:\rB)
+      arc[start angle=#3, end angle=#2, radius=\rB] -- cycle;
+  \end{scope}}
+
+\newcommand{\cbbox}[2]{\definecolor{cb#1}{RGB}{#2}}
+\input{../data/fig05_labels_\domain}
+
+\begin{document}
+\begin{tikzpicture}[font=\footnotesize]
+\foreach \c/\i in {TD/0, TS/1, Ha/2, Hb/3}{
+  \coordinate (pNA\c) at (\i*\dx, 0);
+  \coordinate (pEP\c) at (\i*\dx, -\dy);}
+\input{../data/fig05_sectors_\domain}
+% titles of the columns and rows, number of events of each panel
+\foreach \c/\t in {TD/Tropical depressions, TS/Tropical storms,
+                   Ha/{Hurricanes, cat.\ 1--2}, Hb/{Hurricanes, cat.\ 3--5}}{
+  \node[anchor=south, font=\footnotesize] at
+    ($(pNA\c) + (0, \R + 0.25cm)$) {\t};}
+\node[rotate=90, font=\footnotesize\bfseries] at ($(pNATD) + (-\R - 0.45cm, 0)$)
+  {North Atlantic};
+\node[rotate=90, font=\footnotesize\bfseries] at ($(pEPTD) + (-\R - 0.45cm, 0)$)
+  {Eastern North Pacific};
+\foreach \b/\l in {NA/0, EP/4}{
+  \foreach \c/\i in {TD/0, TS/1, Ha/2, Hb/3}{
+    \pgfmathtruncatemacro{\n}{\l + \i}
+    \node[anchor=north east, font=\scriptsize\bfseries] at
+      ($(p\b\c) + (-0.65\R, \R + 0.05cm)$)
+      {(\ifcase\n a\or b\or c\or d\or e\or f\or g\or h\fi)};
+    \node[anchor=north, font=\scriptsize, color=black!70] at
+      ($(p\b\c) + (0, -\R - 0.08cm)$)
+      {$n$ = \csname total\b\c\endcsname};}}
+% guide on the first panel: quadrants and ring limits
+\foreach \a/\q in {45/NE, 135/NW, 225/SW, 315/SE}{
+  \node[font=\tiny, color=black!70] at ($(pNATD) + (\a:\R + 0.28cm)$) {\q};}
+\foreach \k/\d in {1/200, 3/600, 5/1000}{
+  \node[font=\tiny, anchor=south, inner sep=0.5pt, fill=white, fill opacity=0.85,
+    text opacity=1] at ($(pNATD) + (0:\k*\R/\nrings)$) {\d};}
+\node[font=\tiny, anchor=north, inner sep=0.5pt] at ($(pNATD) + (0:\R)$) {km};
+% colour bar
+\pgfmathtruncatemacro{\ncls}{\cbmax/\cbstep}
+\begin{scope}[shift={($(pEPTD) + (0.1*\dx, -\R - 1.05cm)$)}]
+  \pgfmathsetlengthmacro{\w}{2.8*\dx/\ncls}
+  \foreach \i in {1,...,\ncls}{
+    \pgfmathtruncatemacro{\j}{\i - 1}
+    \fill[cb\j, draw=black, line width=0.3pt] (\j*\w, 0) rectangle ++(\w, 0.28cm);
+    \pgfmathsetmacro{\v}{\j*\cbstep}
+    \node[anchor=north, font=\scriptsize] at (\j*\w, -0.02cm)
+      {\pgfmathprintnumber[fixed, precision=0]{\v}};}
+  \node[anchor=north, font=\scriptsize] at (\ncls*\w, -0.02cm) {\cbmax};
+  \node[anchor=north, font=\footnotesize] at (0.5*\ncls*\w, -0.38cm)
+    {Extreme events of the panel in each sector (\%)};
+\end{scope}
+\end{tikzpicture}
+\end{document}

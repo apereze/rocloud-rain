@@ -10,3 +10,7 @@ Calculations end in Python; pgfplots only draws. Compile with
 `bash scripts/compilar_figuras.sh [figNN]`: PDF for the journal and a 600 dpi
 PNG for the Word draft, both in `figures/tex/` (not versioned). Every figure has its method
 card in `docs/methods/figNN.md`.
+
+Maps (Figs 3 and later) are drawn with matplotlib and cartopy, using the helpers
+of the draft (`rocloud_rain.maps`: `configurar_mapa`, `crear_colormap`), and are
+written directly as `figures/figNN.png` (600 dpi) and `.pdf` (not versioned).
