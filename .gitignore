@@ -52,6 +52,7 @@ figures/tex/*.png
 figures/tex/build/
 figures/*.png
 figures/*.pdf
+figures/diag/
 
 # Heavy scientific formats
 *.nc

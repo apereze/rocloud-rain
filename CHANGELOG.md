@@ -26,6 +26,8 @@
 - P95 map (`figures/fig_p95_map.py`, method card, D022); step 04 writes the
   number of TC extreme events per MSWEP cell (`extremes_grid.npz`). GLORYS
   decision recorded (D023).
+- `scripts/diag_p95.py`: diagnostic of the straight lines of the P95 map; they
+  come from MSWEP (D022 addendum), the map is kept at 0.1 degree.
 
 - Step 03 (`workflow/03_p95.py`, `rocloud_rain.extremes.wet_percentile`): P95 of
   the wet 6-h windows per MSWEP cell, wet >= 0.25 mm and >= 1 mm. Step 04

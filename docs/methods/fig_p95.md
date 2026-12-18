@@ -30,6 +30,11 @@ over the land of the selection; and the P95 with wet >= 1 mm.
 Consecutive fixes 6 h apart count the same storm twice in (b) when it stays
 over a cell. The share in the notes assumes 5 % of the wet windows above P95,
 exact up to the discreteness of the quantile.
+MSWEP V3.16 has straight discontinuities and zonal stripes (merging of its
+sources, mainly over the ocean): jumps of 1.5-4 mm in the P95 at e.g. 93.3 W
+and 15-16 N, present with both wet thresholds and in the wet-window
+frequency. They modulate the counts of (b) along those lines. Check with
+`python scripts/diag_p95.py` (writes figures/diag/, not versioned).
 
 ## Reproduce
 
@@ -44,7 +49,8 @@ python figures/fig_p95_map.py
 Figure X. (a) 95th percentile of the wet (>= 0.25 mm) 6-h accumulations of
 MSWEP V3.16, May-November 1998-2025 (mm per 6 h). (b) Number of 6-h extreme
 events (accumulation above the P95 of the cell) inside the ROCLOUD footprint
-of the TCs of the sample in each 0.1-degree cell.
+of the TCs of the sample in each 0.1-degree cell. Straight discontinuities
+come from the merging of the MSWEP sources.
 
 ## History
 

@@ -223,3 +223,13 @@ parts from the reanalysis, no interim). No download of 2025: Fig. 10 covers
 1998-2024 and its climatology is 1998-2024. R1-R4 lie inside the file; maps
 or composites beyond 10-30N or 135-65W have no MLD.
 
+Addendum (2026-12-17). The map shows straight lines and blocks (e.g. 93.3 W,
+15-16 N, 22-23 N) and zonal stripes over the eastern Pacific. They come from
+MSWEP V3.16, not from step 03: the P95 of a cell uses only its own series, so
+the bands of rows cannot change it; vertical lines cannot come from bands; the
+lines remain with wet >= 1 mm and appear in the wet-window frequency
+(`scripts/diag_p95.py`). Jumps of 1.5-4 mm against a typical P95 of 26 mm.
+Decision: keep the map at 0.1 degree and the 0.25 mm threshold, and state the
+origin of the lines in the caption; the ring statistics of Figs. 5-6 average
+thousands of cells on both sides of the lines.
+
