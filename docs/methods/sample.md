@@ -9,8 +9,10 @@ Which tropical cyclones and which fixes enter the analysis of size and rainfall.
 
 ## Data
 
-ROCLOUD 3.0.0 (`rocloud_fixes.csv`; Zenodo 10.5281/zenodo.25255323; database
-Mendeley Data 10.17632/5bpzbwhynd.3), IBTrACS v04r01 (usa_status), Natural
+ROCLOUD 3.0.0, read from the published files NA_TCSize_1998_2025.dat and
+EP_TCSize_1998_2025.dat (Mendeley Data 10.17632/5bpzbwhynd.3; software Zenodo
+10.5281/zenodo.25255323), so that anyone can rebuild the figures from the
+download; their SHA-256 is written in the log of step 01 (D020), IBTrACS v04r01 (usa_status), Natural
 Earth 10m admin 0 countries.
 
 ## Method

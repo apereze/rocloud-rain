@@ -184,3 +184,15 @@ versions stay as sensitivity (`fig05_land.tex`, `fig06_land.tex`) and their
 numbers go to the text. The number of events per panel is no longer printed
 in Fig. 5 (it is in the notes); the x axis of Fig. 6 ends at 1600 km.
 
+## D020. ROCLOUD is read from the published .dat files (2026-12-17)
+
+Step 01 reads NA_TCSize_1998_2025.dat and EP_TCSize_1998_2025.dat, the files of
+the ROCLOUD 3.0.0 database that anyone can download (Mendeley Data v3), instead
+of the csv of the production run, so that the figures can be rebuilt from the
+public version (Adolfo). The reader (`rocloud_rain.io.read_dat`) follows
+database_README_v3.txt, reads the fix lines by tokens so that a -9999.00 wider
+than its column cannot shift the fields, and was checked against the csv
+(21 635 fixes, every field equal to 0.01). The log of step 01 records the
+SHA-256 of the input files. The csv stays as a development option
+(`rocloud_fixes`).
+

@@ -4,6 +4,12 @@
 
 ### Changed
 
+- Relative paths in `config/paths.yaml` are relative to the repository root;
+  default layout `data/external/rocloud` and `data/external/ibtracs`; README
+  with where to download every input and the full sequence of commands.
+- Step 01 reads ROCLOUD 3.0.0 from the published .dat files (`rocloud_dat_dir`,
+  `rocloud_rain.io.read_dat`, test with a writer of the format) and logs the
+  SHA-256 of its inputs (D020).
 - Step 01: land is reached by the four quadrant sectors (r_ne..r_se), not by the
   circle of radius Rp (D010); remote oceanic islands left out of the land mask
   (D011); the log lists the dropped islands and compares with the circle.

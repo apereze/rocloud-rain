@@ -18,9 +18,23 @@ def load_config(
     paths = Path(paths) if paths else ROOT / "config" / "paths.yaml"
     cfg = yaml.safe_load(analysis.read_text(encoding="utf-8"))
     local = paths.read_text(encoding="utf-8") if paths.exists() else "{}"
-    cfg["paths"] = yaml.safe_load(local)
+    cfg["paths"] = resolve_paths(yaml.safe_load(local) or {})
     check_config(cfg)
     return cfg
+
+
+def resolve_paths(paths: dict) -> dict:
+    """Relative paths of paths.yaml are relative to the repository root.
+
+    So the default layout (data/external/rocloud, data/external/ibtracs, ...)
+    works from any working directory; absolute paths are kept.
+    """
+    out = {}
+    for key, value in paths.items():
+        if isinstance(value, str) and value and not Path(value).is_absolute():
+            value = str(ROOT / value)
+        out[key] = value
+    return out
 
 
 def check_config(cfg: dict) -> None:

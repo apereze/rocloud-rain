@@ -1,13 +1,23 @@
 # Local paths. Copy to config/paths.yaml (not versioned) and edit.
-# WSL paths: C:\ is /mnt/c and D:\ is /mnt/d.
+# Relative paths are relative to the repository root. WSL: C:\ is /mnt/c, D:\ is /mnt/d.
+# The default layout keeps the downloaded inputs in data/external/ (not versioned);
+# see "Data" in README.md for where to download each one.
 
-# ROCLOUD 3.0.0: table with every column of every fix (rocloud repository)
-rocloud_fixes: /mnt/c/Users/adolf/Documents/ROCLOUD/rocloud/outputs/v3_final/rocloud_fixes.csv
-# IBTrACS v04r01 files used by the ROCLOUD production (for usa_status)
-ibtracs_dir: /mnt/c/Users/adolf/Documents/ROCLOUD/rocloud/data/raw/tracks
+# ROCLOUD 3.0.0: the published NA_TCSize_1998_2025.dat and EP_TCSize_1998_2025.dat
+# (Mendeley Data, doi:10.17632/5bpzbwhynd.3)
+rocloud_dat_dir: data/external/rocloud
+# development only (csv of the ROCLOUD production), used when rocloud_dat_dir is unset
+# rocloud_fixes: /path/to/rocloud/outputs/v3_final/rocloud_fixes.csv
+
+# IBTrACS v04r01 NetCDF of the basins NA and EP (usa_status of each fix)
+ibtracs_dir: data/external/ibtracs
 # Natural Earth 10m admin 0 countries (.shp); null downloads it once with cartopy
 land_shapefile: null
-mswep_6h_dir: /mnt/d/MSWEP_V316_6H        # mswep_v3_6h_YYYY.nc
-era5_dir: /mnt/d/Descargas_Copernicus
+# MSWEP V3.16 6-h accumulations, mswep_v3_6h_YYYY.nc (large: keep them on a data disk)
+mswep_6h_dir: /mnt/d/MSWEP_V316_6H
+# ERA5 downloaded with scripts/descargar_era5.py
+era5_dir: /mnt/d/ERA5_rocloud_rain
+# GLORYS12 mixed layer depth
 glorys_dir: /mnt/d/Descargas_Copernicus/GLORYS
-data_dir: data                            # interim/ and processed/ go here
+# outputs of the workflow: interim/ and processed/
+data_dir: data

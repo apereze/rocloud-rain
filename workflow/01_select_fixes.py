@@ -2,8 +2,9 @@
 
     python workflow/01_select_fixes.py
 
-Reads   config/analysis.yaml, config/paths.yaml (rocloud_fixes, ibtracs_dir,
-        land_shapefile)
+Reads   config/analysis.yaml, config/paths.yaml (rocloud_dat_dir: the published
+        NA_ and EP_TCSize_1998_2025.dat of ROCLOUD 3.0.0; or rocloud_fixes, the
+        csv of the production, for development; ibtracs_dir, land_shapefile)
 Writes  data/processed/fixes.csv           every fix with its flags (nothing dropped)
         data/processed/sample_summary.csv  storms and fixes by basin and category
         data/processed/01_select_fixes.log the counts printed below
@@ -12,10 +13,11 @@ Writes  data/processed/fixes.csv           every fix with its flags (nothing dro
 from __future__ import annotations
 
 import sys
+from pathlib import Path
 
 from rocloud_rain.config import ROOT, load_config
 from rocloud_rain.geometry import load_land
-from rocloud_rain.io import read_fixes, read_ibtracs_status
+from rocloud_rain.io import DAT_FILES, read_dat, read_fixes, read_ibtracs_status, sha256
 from rocloud_rain.selection import flag_fixes, sample_summary, storms_only_through_w
 
 
@@ -29,7 +31,14 @@ def main() -> None:
     out_dir = ROOT / paths.get("data_dir", "data") / "processed"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    fixes = read_fixes(paths["rocloud_fixes"])
+    # inputs: the published .dat files (reproducible from the download) or the csv
+    if paths.get("rocloud_dat_dir"):
+        dat_dir = Path(paths["rocloud_dat_dir"])
+        fixes = read_dat(dat_dir)
+        inputs = [dat_dir / f for f in DAT_FILES.values()]
+    else:
+        fixes = read_fixes(paths["rocloud_fixes"])
+        inputs = [Path(paths["rocloud_fixes"])]
     status = read_ibtracs_status(paths["ibtracs_dir"])
     land = load_land(cfg)
     df = flag_fixes(fixes, cfg, status, land)
@@ -41,6 +50,8 @@ def main() -> None:
         log.append(msg)
 
     land_cfg = cfg["land"]
+    for f in inputs:
+        say(f"input {f.name}: sha256 {sha256(f)}")
     say(f"land: {len(land.names)} countries: {', '.join(land.names)}")
     say(f"  excluded countries: {', '.join(land_cfg.get('exclude_admin', []))}")
     say(

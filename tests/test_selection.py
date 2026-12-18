@@ -186,3 +186,54 @@ def test_keep_parts():
     assert [d["admin"] for d in dropped] == ["Testland"]
     kept, dropped = _keep_parts("Islandland", [near, far], land_cfg)
     assert len(kept) == 2 and dropped == []
+
+
+def test_read_dat(tmp_path):
+    from dat_writer import write_dat
+
+    from rocloud_rain.io import read_dat
+
+    df = pd.DataFrame(
+        {
+            "storm_id": ["AL012010", "AL012010", "EP022011"],
+            "storm_name": ["ALEX", "ALEX", "BEATRIZ"],
+            "time": pd.to_datetime(
+                ["2010-06-25 18:00", "2010-06-26 00:00", "2011-06-20 06:00"]
+            ),
+            "lat": [16.1, 16.5, 15.0],
+            "lon": [-84.0, -85.1, -100.2],
+            "vmax_kt": [25, 30, 55],
+            "pmin_hpa": [1005, 1003, np.nan],
+            "r_ne": [512.34, np.nan, 300.0],
+            "r_nw": [400.0, np.nan, 2500.25],
+            "r_sw": [333.33, np.nan, 300.0],
+            "r_se": [222.22, np.nan, 310.0],
+            "r_mean": [366.97, np.nan, 852.56],
+            "asymmetry": [0.57, np.nan, 0.88],  # missing overflows its column
+            "dispersion": [1.25, np.nan, 0.3],
+            "solidity": [0.4, np.nan, 0.5],
+            "rpb_ne": [100.0, np.nan, 0.0],
+            "rpb_nw": [np.nan] * 3,
+            "rpb_sw": [np.nan] * 3,
+            "rpb_se": [np.nan] * 3,
+            "rpb_mean": [np.nan] * 3,
+            "n_quadrants": [4, 0, 3],
+            "radius_source": ["CCCC", "----", "CWCC"],
+        }
+    )
+    write_dat(
+        df[df.storm_id.str.startswith("AL")], tmp_path / "NA_TCSize_1998_2025.dat"
+    )
+    write_dat(
+        df[df.storm_id.str.startswith("EP")], tmp_path / "EP_TCSize_1998_2025.dat"
+    )
+    r = read_dat(tmp_path)
+    assert list(r["storm_id"]) == ["AL012010", "AL012010", "EP022011"]
+    assert list(r["basin"]) == ["NA", "NA", "EP"]
+    assert r.loc[0, "r_ne"] == pytest.approx(512.34)
+    assert r.loc[2, "r_nw"] == pytest.approx(2500.25)
+    assert np.isnan(r.loc[1, "asymmetry"]) and np.isnan(r.loc[2, "pmin_hpa"])
+    assert list(r["has_radii"]) == [True, False, True]
+    assert list(r["vmax_kt"]) == [25, 30, 55]
+    assert r.loc[0, "vmax_ms"] == pytest.approx(25 * 0.514444)
+    assert pd.isna(r.loc[1, "radius_source"]) and r.loc[2, "radius_source"] == "CWCC"

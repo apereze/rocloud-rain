@@ -35,3 +35,13 @@ def test_bad_region_rejected(cfg):
     bad["regions"]["R1"] = [-88.0, -92.0, 19.0, 23.0]  # lon_min > lon_max
     with pytest.raises(ValueError):
         check_config(bad)
+
+
+def test_resolve_paths():
+    from rocloud_rain.config import ROOT, resolve_paths
+
+    out = resolve_paths(
+        {"rel": "data/external/rocloud", "abs": "/mnt/d/x", "none": None}
+    )
+    assert out["rel"] == str(ROOT / "data" / "external" / "rocloud")
+    assert out["abs"] == "/mnt/d/x" and out["none"] is None
