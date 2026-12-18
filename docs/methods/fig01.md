@@ -16,7 +16,7 @@ ROCLOUD 3.0.0 quadrant radii (r_ne, r_nw, r_sw, r_se) and metrics asymmetry
 Fixes with `in_sample` (step 01, `docs/methods/sample.md`): May-November
 1998-2025, synoptic hours, usa_status not EX/LO/DB/WV, storms whose quadrant
 footprint reaches land. Numbers by category and basin in
-`figures/data/fig01_labels.tex` and `fig01_notes.txt`.
+`build/figdata/fig01_labels.tex` and `fig01_notes.txt`.
 
 - Upper row: the four quadrant radii of every fix (from clouds or, where a
   quadrant has none, r_out of the W06 profile; D016).

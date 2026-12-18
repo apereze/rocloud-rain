@@ -30,7 +30,7 @@ to 1600 km (`extremes.hist_max_km`).
 ## Uncertainty and sample size
 
 Median, mean, quartiles and 5-95 % range per basin, and the share within 200
-km with bootstrap intervals, in `figures/data/fig05_06_notes.txt`.
+km with bootstrap intervals, in `article/v5/notes/fig05_06_notes.txt`.
 
 ## Limitations
 

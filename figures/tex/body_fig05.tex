@@ -24,14 +24,14 @@
   \end{scope}}
 
 \newcommand{\cbbox}[2]{\definecolor{cb#1}{RGB}{#2}}
-\input{../data/fig05_labels_\domain}
+\input{../../build/figdata/fig05_labels_\domain}
 
 \begin{document}
 \begin{tikzpicture}[font=\footnotesize]
 \foreach \c/\i in {TD/0, TS/1, Ha/2, Hb/3}{
   \coordinate (pNA\c) at (\i*\dx, 0);
   \coordinate (pEP\c) at (\i*\dx, -\dy);}
-\input{../data/fig05_sectors_\domain}
+\input{../../build/figdata/fig05_sectors_\domain}
 % titles of the columns and rows, number of events of each panel
 \foreach \c/\t in {TD/Tropical depressions, TS/Tropical storms,
                    Ha/{Hurricanes, cat.\ 1--2}, Hb/{Hurricanes, cat.\ 3--5}}{

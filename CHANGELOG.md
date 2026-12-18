@@ -23,6 +23,12 @@
 
 ### Added
 
+- Output folders (D024): final figures in `article/v5/` (sensitivity versions in
+  `extra/`, numbers in `notes/`), intermediate files in `build/`; `figures/`
+  holds only code. `scripts/hacer_figuras.sh` makes every figure;
+  `rocloud_rain.config.out_dirs`. Fig. 4 log drawing renamed `tex/fig04.tex`,
+  the linear one `tex/fig04_linear.tex`.
+
 - P95 map (`figures/fig_p95_map.py`, method card, D022); step 04 writes the
   number of TC extreme events per MSWEP cell (`extremes_grid.npz`). GLORYS
   decision recorded (D023).

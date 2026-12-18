@@ -57,13 +57,22 @@ python workflow/02_rain_per_fix.py      # MSWEP rain per fix and ring      (~3 m
 python workflow/03_p95.py               # P95 of the wet 6-h windows       (~10 min)
 python workflow/04_extremes.py          # extreme cells per fix and ring   (~3 min)
 
-python figures/fig01_structure.py
-python figures/fig02_profiles.py
-python figures/fig03_seasonal_maps.py   # map: writes figures/fig03.png directly
-python figures/fig04_land_volume.py
-python figures/fig05_06_extremes.py
-python figures/fig_p95_map.py         # map: writes figures/fig_p95.png directly
-bash scripts/compilar_figuras.sh        # pgfplots figures: figures/tex/*.pdf, *.png
+bash scripts/hacer_figuras.sh           # every figure -> article/v5/ (~2 min)
+```
+
+`scripts/hacer_figuras.sh` runs the scripts of `figures/` and then
+`scripts/compilar_figuras.sh`. One figure: `python figures/fig01_structure.py`
+and `bash scripts/compilar_figuras.sh fig01`.
+
+Where the outputs go (`output` in `config/analysis.yaml`, none versioned):
+
+```
+article/v5/          final figures of the manuscript: figNN.pdf (journal), figNN.png (Word)
+article/v5/extra/    sensitivity versions (fig04_linear, fig05_land, fig06_land)
+article/v5/notes/    numbers of each figure for the text and the captions
+build/figdata/       tables and .tex fragments drawn by pgfplots
+build/tex/           LaTeX auxiliary files (.aux, .log)
+build/diag/          diagnostics that are not figures of the paper
 ```
 
 ## Figures
@@ -73,7 +82,7 @@ bash scripts/compilar_figuras.sh        # pgfplots figures: figures/tex/*.pdf, *
 | 1 | `figures/fig01_structure.py` | `figures/tex/fig01.tex` | `docs/methods/fig01.md` |
 | 2 | `figures/fig02_profiles.py` | `figures/tex/fig02.tex` | `docs/methods/fig02.md` |
 | 3 | `figures/fig03_seasonal_maps.py` | matplotlib + cartopy | `docs/methods/fig03.md` |
-| 4 | `figures/fig04_land_volume.py` | `figures/tex/fig04_log.tex` | `docs/methods/fig04.md` |
+| 4 | `figures/fig04_land_volume.py` | `figures/tex/fig04.tex` | `docs/methods/fig04.md` |
 | 5 | `figures/fig05_06_extremes.py` | `figures/tex/fig05.tex` | `docs/methods/fig05.md` |
 | 6 | `figures/fig05_06_extremes.py` | `figures/tex/fig06.tex` | `docs/methods/fig06.md` |
 | P95 map | `figures/fig_p95_map.py` | matplotlib + cartopy | `docs/methods/fig_p95.md` |
@@ -85,13 +94,14 @@ bash scripts/compilar_figuras.sh        # pgfplots figures: figures/tex/*.pdf, *
 config/            analysis.yaml (all parameters), paths.example.yaml (where the data are)
 src/rocloud_rain/  package: functions used by the steps and figures (tested in tests/)
 workflow/          numbered steps: read the inputs, write data/ (never draw)
-figures/           one script per figure: read data/, write figures/data/ and the figure
+figures/           one script per figure: read data/, write build/figdata/ or the map
 figures/tex/       pgfplots drawings and the common style (style.tex)
-scripts/           tools outside the analysis: ERA5 download, compilation of figures
+scripts/           tools outside the analysis: ERA5 download, making and compiling figures
 docs/methods/      one method card per figure
 docs/decisions.md  every analysis decision, with its reason
 tests/             pytest, run locally
 data/              not versioned: external/ (inputs), interim/, processed/ (outputs)
+article/, build/   not versioned: figures and intermediate files (rebuilt from data/)
 ```
 
 ## License

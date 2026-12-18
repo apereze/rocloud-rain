@@ -3,10 +3,10 @@
     python figures/fig01_structure.py
 
 Reads   data/processed/fixes.csv (step 01), config/analysis.yaml
-Writes  figures/data/fig01_box_{radii,metrics}_{CAT}.csv  box statistics
-        figures/data/fig01_out_{radii,metrics}_{CAT}.csv  outliers drawn as marks
-        figures/data/fig01_labels.tex                      sample sizes for the titles
-        figures/data/fig01_notes.txt                       numbers for text and caption
+Writes  build/figdata/fig01_box_{radii,metrics}_{CAT}.csv  box statistics
+        build/figdata/fig01_out_{radii,metrics}_{CAT}.csv  outliers drawn as marks
+        build/figdata/fig01_labels.tex                      sample sizes for the titles
+        article/v5/notes/fig01_notes.txt  numbers for text and caption
 
 Sample: fixes with in_sample. Quadrants and fixes as quadrants.main (D016: all
 quadrants, cloud or r_out; all fixes). The notes repeat the medians with
@@ -19,7 +19,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from rocloud_rain.config import ROOT, load_config
+from rocloud_rain.config import ROOT, load_config, out_dirs
 from rocloud_rain.io import read_flagged_fixes
 from rocloud_rain.selection import fix_use, quadrant_use
 
@@ -76,8 +76,8 @@ def long_table(df: pd.DataFrame, mode: str) -> pd.DataFrame:
 def main() -> None:
     cfg = load_config()
     data_dir = ROOT / cfg["paths"].get("data_dir", "data")
-    out = ROOT / "figures" / "data"
-    out.mkdir(parents=True, exist_ok=True)
+    dirs = out_dirs(cfg)
+    out, notes_dir = dirs["figdata"], dirs["notes"]
 
     df = read_flagged_fixes(data_dir / "processed" / "fixes.csv")
     df = df[df["in_sample"]]
@@ -139,7 +139,9 @@ def main() -> None:
             )
 
     (out / "fig01_labels.tex").write_text("\n".join(labels) + "\n", encoding="utf-8")
-    (out / "fig01_notes.txt").write_text("\n".join(notes) + "\n", encoding="utf-8")
+    (notes_dir / "fig01_notes.txt").write_text(
+        "\n".join(notes) + "\n", encoding="utf-8"
+    )
     print("\n".join(notes))
 
 

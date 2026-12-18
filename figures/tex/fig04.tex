@@ -1,9 +1,9 @@
-% Figure 4: mean radius Rp against the rain volume over land inside the footprint,
+% Figure 4 (logarithmic y axis): mean radius Rp against the rain volume over land inside the footprint,
 % per fix, North Atlantic (a) and eastern North Pacific (b), coloured by
 % intensity category. Data: figures/fig04_land_volume.py.
 \documentclass[border=3pt]{standalone}
 \input{style}
-\input{../data/fig04_labels}
+\input{../../build/figdata/fig04_labels}
 
 \pgfplotsset{
   rr/dot/.style 2 args={only marks, mark=*, mark size=#2,
@@ -15,10 +15,10 @@
   \addplot[rr/dot={#3}{#4}, discard if not={category}{#2}]
     table[x=r_mean, y=land_volume, col sep=comma] {#1};}
 \newcommand{\basindots}[1]{%
-  \catdots{../data/fig04_#1.csv}{TD}{scatTD}{1.1pt}
-  \catdots{../data/fig04_#1.csv}{TS}{scatTS}{1.5pt}
-  \catdots{../data/fig04_#1.csv}{H12}{scatH12}{1.9pt}
-  \catdots{../data/fig04_#1.csv}{H35}{scatH35}{2.3pt}}
+  \catdots{../../build/figdata/fig04_#1.csv}{TD}{scatTD}{1.1pt}
+  \catdots{../../build/figdata/fig04_#1.csv}{TS}{scatTS}{1.5pt}
+  \catdots{../../build/figdata/fig04_#1.csv}{H12}{scatH12}{1.9pt}
+  \catdots{../../build/figdata/fig04_#1.csv}{H35}{scatH35}{2.3pt}}
 
 \begin{document}
 \begin{tikzpicture}
@@ -27,7 +27,9 @@
   group style={group size=2 by 1, horizontal sep=0.5cm, group name=fig,
     y descriptions at=edge left},
   width=0.5\figdouble, height=6.2cm,
-  xmin=0, xmax=\xmaxV, ymin=0, ymax=\ymaxV,
+  xmin=0, xmax=\xmaxV, ymode=log, ymin=\yminL, ymax=\ymaxL,
+  log ticks with fixed point, ytick={0.001,0.01,0.1,1,10,100},
+  yminorticks=false,
   xlabel={Mean radius Rp (km)},
   xmajorgrids,
 ]

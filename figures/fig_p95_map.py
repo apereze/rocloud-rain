@@ -4,8 +4,8 @@
 
 Reads   data/processed/mswep_6h_p95.nc (step 03), data/interim/extremes_grid.npz
         (step 04), data/interim/land_mask_mswep.npz (step 02)
-Writes  figures/fig_p95.png (600 dpi) and figures/fig_p95.pdf, and
-        figures/data/fig_p95_notes.txt (numbers for the text)
+Writes  article/v5/fig_p95.png (600 dpi) and fig_p95.pdf, and
+        article/v5/notes/fig_p95_notes.txt (numbers for the text)
 
 (a) P95 of the wet 6-h windows of each MSWEP cell (wet >= 0.25 mm), May-November
     1998-2025, in mm per 6 h.
@@ -23,7 +23,7 @@ import matplotlib.colors as mcolors
 import matplotlib.pyplot as plt
 import numpy as np
 
-from rocloud_rain.config import ROOT, load_config
+from rocloud_rain.config import ROOT, load_config, out_dirs
 
 LON_EXTENT, LAT_EXTENT = (-130, -60), (5, 35)
 CM_TO_IN = 1 / 2.54
@@ -146,8 +146,8 @@ def main() -> None:
 
     cfg = load_config()
     data_dir = ROOT / cfg["paths"].get("data_dir", "data")
-    out = ROOT / "figures"
-    (out / "data").mkdir(parents=True, exist_ok=True)
+    dirs = out_dirs(cfg)
+    out = dirs["article"]
 
     with xr.open_dataset(data_dir / "processed" / "mswep_6h_p95.nc") as ds:
         lat, lon = ds["lat"].values, ds["lon"].values
@@ -177,7 +177,7 @@ def main() -> None:
             f"events per cell median {np.median(count[sel]):.0f}, max "
             f"{count[sel].max():.0f}"
         )
-    (out / "data" / "fig_p95_notes.txt").write_text("\n".join(notes) + "\n", "utf-8")
+    (dirs["notes"] / "fig_p95_notes.txt").write_text("\n".join(notes) + "\n", "utf-8")
     print("\n".join(notes))
     draw(lat, lon, p95[0], count, out)
     print(f"written {out / 'fig_p95.png'} and fig_p95.pdf")

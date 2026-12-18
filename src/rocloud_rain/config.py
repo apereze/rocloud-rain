@@ -37,6 +37,32 @@ def resolve_paths(paths: dict) -> dict:
     return out
 
 
+def out_dirs(cfg: dict) -> dict[str, Path]:
+    """Output folders (created if missing).
+
+    article  final figures of the manuscript (PDF for the journal, PNG for Word)
+    extra    sensitivity versions of the figures, not in the manuscript
+    notes    numbers of each figure for the text and the captions
+    figdata  tables and .tex fragments that pgfplots draws
+    tex      LaTeX auxiliary files (.aux, .log)
+    diag     diagnostics that are not figures of the paper
+    """
+    o = cfg.get("output", {})
+    art = ROOT / o.get("article_dir", "article/v5")
+    build = ROOT / o.get("build_dir", "build")
+    dirs = {
+        "article": art,
+        "extra": art / "extra",
+        "notes": art / "notes",
+        "figdata": build / "figdata",
+        "tex": build / "tex",
+        "diag": build / "diag",
+    }
+    for d in dirs.values():
+        d.mkdir(parents=True, exist_ok=True)
+    return dirs
+
+
 def check_config(cfg: dict) -> None:
     """Fail early on parameters that would silently give wrong results."""
     y0, y1 = cfg["period"]["start_year"], cfg["period"]["end_year"]
@@ -61,3 +87,10 @@ def categorize(wind_kt, categories: dict) -> np.ndarray:
     for name, (lo, hi) in categories.items():
         out[(wind >= lo) & (wind < hi)] = name
     return out
+
+
+if __name__ == "__main__":  # shell variables for scripts/compilar_figuras.sh
+    _cfg = load_config()
+    _d = out_dirs(_cfg)
+    print(f'ARTICLE="{_d["article"]}"; EXTRA_DIR="{_d["extra"]}"; TEXAUX="{_d["tex"]}"')
+    print(f'EXTRA="{" ".join(_cfg.get("output", {}).get("extra_figures", []))}"')

@@ -2,7 +2,7 @@
 % intensity category and basin. Data: figures/fig01_structure.py.
 \documentclass[border=3pt]{standalone}
 \input{style}
-\input{../data/fig01_labels}
+\input{../../build/figdata/fig01_labels}
 
 % One box from row #2 of table #1, colour #3 (statistics computed in Python).
 % Drawn with TikZ paths: box = quartiles, thick line = median, whiskers with
@@ -53,9 +53,9 @@
     height=5.4cm, ymin=0, ymax=3000, ytick={0,500,...,3000},
     xmin=0.45, xmax=4.55, xtick={1,2,3,4}, xticklabels={RNE, RNW, RSW, RSE}, #5]
   % read here: a table read before \nextgroupplot is lost when the axis closes
-  \pgfplotstableread[col sep=comma]{../data/fig01_box_radii_#1.csv}\boxtable
+  \pgfplotstableread[col sep=comma]{../../build/figdata/fig01_box_radii_#1.csv}\boxtable
   \boxes{\boxtable}{4}
-  \outliers{../data/fig01_out_radii_#1.csv}
+  \outliers{../../build/figdata/fig01_out_radii_#1.csv}
 }
 \newcommand{\metricspanel}[5]{%
   \nextgroupplot[title={\panel{#4} #3\sizes{\csname nc#2NA\endcsname}{\csname nc#2EP\endcsname}},
@@ -64,9 +64,9 @@
     xmin=0.45, xmax=3.55, xtick={1,2,3}, xticklabels={A, D, S},
     clip mode=individual, #5]
   % read here: a table read before \nextgroupplot is lost when the axis closes
-  \pgfplotstableread[col sep=comma]{../data/fig01_box_metrics_#1.csv}\boxtable
+  \pgfplotstableread[col sep=comma]{../../build/figdata/fig01_box_metrics_#1.csv}\boxtable
   \boxes{\boxtable}{3}
-  \outliers{../data/fig01_out_metrics_#1.csv}
+  \outliers{../../build/figdata/fig01_out_metrics_#1.csv}
   % values above the axis (only D can exceed 1.5): count at the top edge
   \ifnum\csname above#2NA\endcsname>0
     \node[font=\tiny, color=basinNA, anchor=south, inner sep=0.5pt, yshift=-0.5pt]

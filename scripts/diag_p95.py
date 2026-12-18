@@ -3,7 +3,7 @@
     python scripts/diag_p95.py
 
 Reads   data/processed/mswep_6h_p95.nc (step 03)
-Writes  figures/diag/diag_p95.png and prints the rows and columns with the
+Writes  build/diag/diag_p95.png and prints the rows and columns with the
         largest jumps between neighbouring cells.
 
 Two questions: (1) do the lines come from step 03 (they would sit on the borders
@@ -18,7 +18,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import xarray as xr
 
-from rocloud_rain.config import ROOT, load_config
+from rocloud_rain.config import ROOT, load_config, out_dirs
 
 
 def jumps(field: np.ndarray, axis: int) -> np.ndarray:
@@ -74,8 +74,7 @@ def main() -> None:
         ax.set_aspect("equal")
         fig.colorbar(m, ax=ax, shrink=0.8, pad=0.01)
     fig.tight_layout()
-    out = ROOT / "figures" / "diag"
-    out.mkdir(parents=True, exist_ok=True)
+    out = out_dirs(cfg)["diag"]
     fig.savefig(out / "diag_p95.png", dpi=300)
     print(f"written {out / 'diag_p95.png'}")
 

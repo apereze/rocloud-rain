@@ -233,3 +233,16 @@ Decision: keep the map at 0.1 degree and the 0.25 mm threshold, and state the
 origin of the lines in the caption; the ring statistics of Figs. 5-6 average
 thousands of cells on both sides of the lines.
 
+## D024. Output folders: article/v5 and build (2026-12-17)
+
+`figures/` mixed code with tables, PDFs, PNGs, LaTeX logs and diagnostics. Now
+`figures/` and `figures/tex/` hold only code; the final figures of the
+manuscript go to `article/v5/` (PDF for the journal, 600 dpi PNG for Word), the
+sensitivity versions to `article/v5/extra/`, the numbers for the text to
+`article/v5/notes/`, and everything intermediate to `build/` (tables drawn by
+pgfplots, LaTeX auxiliaries, diagnostics). Folders set in `output` of
+analysis.yaml (v5: the version after the draft V4). None is versioned: all is
+rebuilt from data/ with `scripts/hacer_figuras.sh`. Fig. 4: the log version
+(chosen) is now `tex/fig04.tex`; the linear one is `tex/fig04_linear.tex`, an
+extra.
+

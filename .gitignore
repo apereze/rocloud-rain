@@ -3,7 +3,6 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 dist/
-build/
 .pytest_cache/
 .ruff_cache/
 
@@ -42,17 +41,19 @@ data/processed/*
 data/external/*
 !data/*/.gitkeep
 
-# Figure products: the small CSV and .tex sources are versioned, renders are not
-figures/data/*
-!figures/data/.gitkeep
+# Figure products: code and .tex sources are versioned, everything they produce
+# is rebuilt from data/ (scripts/hacer_figuras.sh)
+article/
+build/
+# old locations (before the article/ and build/ folders)
+figures/data/
+figures/diag/
 figures/tex/*.pdf
 figures/tex/*.aux
 figures/tex/*.log
 figures/tex/*.png
-figures/tex/build/
 figures/*.png
 figures/*.pdf
-figures/diag/
 
 # Heavy scientific formats
 *.nc

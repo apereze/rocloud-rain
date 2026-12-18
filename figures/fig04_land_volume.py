@@ -3,11 +3,11 @@
     python figures/fig04_land_volume.py
 
 Reads   data/interim/rain_rings.npz (step 02), data/processed/fixes.csv (step 01)
-Writes  figures/data/fig04_{NA,EP}.csv       r_mean, land volume, category per fix
-        figures/data/fig04_labels.tex        axis limits and number of fixes
-        figures/data/fig04_beyond500.csv     share of the rain beyond the fixed
+Writes  build/figdata/fig04_{NA,EP}.csv       r_mean, land volume, category per fix
+        build/figdata/fig04_labels.tex        axis limits and number of fixes
+        build/figdata/fig04_beyond500.csv     share of the rain beyond the fixed
                                              radius, with bootstrap intervals
-        figures/data/fig04_notes.txt         numbers for text and caption
+        article/v5/notes/fig04_notes.txt  numbers for text and caption
 
 Land volume of a fix: V_land = sum of P_i a_i over the cells inside the
 footprint whose centre is over the land of the selection (Mexico, Central
@@ -29,7 +29,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr
 
-from rocloud_rain.config import ROOT, load_config
+from rocloud_rain.config import ROOT, load_config, out_dirs
 from rocloud_rain.io import read_flagged_fixes
 from rocloud_rain.selection import fix_use, quadrant_use
 
@@ -61,8 +61,8 @@ def main() -> None:
     cfg = load_config()
     rc, st = cfg["rainfall"], cfg["statistics"]
     data_dir = ROOT / cfg["paths"].get("data_dir", "data")
-    out = ROOT / "figures" / "data"
-    out.mkdir(parents=True, exist_ok=True)
+    dirs = out_dirs(cfg)
+    out, notes_dir = dirs["figdata"], dirs["notes"]
     rng = np.random.default_rng(st["seed"])
     mode = cfg["quadrants"]["main"]
 
@@ -183,7 +183,8 @@ def main() -> None:
         )
 
     land = df[df["over_land"]]
-    # log axis (fig04_log.tex): from rainfall.fig04_log_min_km3 to the next decade
+    # log axis (fig04.tex; fig04_linear.tex is the extra linear version):
+    # from rainfall.fig04_log_min_km3 to the next decade
     v = land["land_volume"]
     ymin_log = float(rc["fig04_log_min_km3"])
     ymax_log = nice_max(v.max())
@@ -201,7 +202,9 @@ def main() -> None:
         f"\\newcommand{{\\n{b}}}{{{int(land['basin'].eq(b).sum()):,}}}" for b in BASINS
     ]
     (out / "fig04_labels.tex").write_text("\n".join(labels) + "\n", encoding="utf-8")
-    (out / "fig04_notes.txt").write_text("\n".join(notes) + "\n", encoding="utf-8")
+    (notes_dir / "fig04_notes.txt").write_text(
+        "\n".join(notes) + "\n", encoding="utf-8"
+    )
     print("\n".join(notes))
 
 

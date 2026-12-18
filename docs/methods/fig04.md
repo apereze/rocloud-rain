@@ -27,7 +27,7 @@ whose footprint covers land.
    (1 mm km2 = 1e-6 km3; 1 km3 = 1e9 m3). Scatter of Rp against V_land,
    coloured by category with the contrasting palette of the draft (Spectral:
    teal, light green, yellow, orange; larger marks for stronger storms).
-   `fig04.tex` has the linear y axis of the draft; `fig04_log.tex` the same
+   `fig04.tex` has the linear y axis of the draft; `fig04.tex` the same
    figure with a logarithmic y axis (most fixes have V_land below 1 km3, so the
    linear axis crowds them near zero). Its axis starts at 0.001 km3 (1e6 m3)
    per 6 h, `rainfall.fig04_log_min_km3`; footprints that only touch the coast
@@ -50,7 +50,7 @@ Rp in km; V_land in km3 per 6 h; shares in % of the rain of the group.
 ## Uncertainty and sample size
 
 Fixes over land per basin in the titles; per category, rho and the bootstrap
-intervals in `figures/data/fig04_notes.txt` and `fig04_beyond500.csv`.
+intervals in `article/v5/notes/fig04_notes.txt` and `fig04_beyond500.csv`.
 
 ## Limitations
 

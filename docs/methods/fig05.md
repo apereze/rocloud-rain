@@ -43,7 +43,7 @@ footprint cells that are extreme, which corrects for area.
 ## Uncertainty and sample size
 
 Share of events within 200 km with 95 % bootstrap intervals over storms, for
-both wet thresholds, in `figures/data/fig05_06_notes.txt`.
+both wet thresholds, in `article/v5/notes/fig05_06_notes.txt`.
 
 ## Limitations
 

@@ -46,7 +46,7 @@ take the colour of the arrows.
 ## Uncertainty and sample size
 
 Cells with fewer than 2 fixes are blank. Numbers of fixes per season and cell
-statistics in `figures/data/fig03_notes.txt`.
+statistics in `article/v5/notes/fig03_notes.txt`.
 
 ## Limitations
 

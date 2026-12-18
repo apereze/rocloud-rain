@@ -98,3 +98,8 @@ regions:
   R2: [-82.0, -74.0, 17.0, 21.0]    # western Caribbean
   R3: [-100.0, -94.0, 13.0, 17.0]   # eastern Pacific off southern Mexico
   R4: [-128.0, -122.0, 21.0, 25.0]  # central-eastern Pacific
+
+output:                        # where the figures go (relative to the repository root)
+  article_dir: article/v5      # final figures of the manuscript, notes/ with the numbers
+  build_dir: build             # tables drawn by pgfplots, LaTeX auxiliaries, diagnostics
+  extra_figures: [fig04_linear, fig05_land, fig06_land]   # -> article_dir/extra/

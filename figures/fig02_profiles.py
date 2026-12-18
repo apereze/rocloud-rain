@@ -3,10 +3,10 @@
     python figures/fig02_profiles.py
 
 Reads   data/interim/rain_rings.npz (step 02), data/processed/fixes.csv (step 01)
-Writes  figures/data/fig02_quadrants_{NA,EP}.csv   rate and n per ring and quadrant
-        figures/data/fig02_categories_{NA,EP}.csv  rate and n per ring and category
-        figures/data/fig02_labels.tex               y limits of the two rows
-        figures/data/fig02_notes.txt                numbers for text and caption
+Writes  build/figdata/fig02_quadrants_{NA,EP}.csv   rate and n per ring and quadrant
+        build/figdata/fig02_categories_{NA,EP}.csv  rate and n per ring and category
+        build/figdata/fig02_labels.tex               y limits of the two rows
+        article/v5/notes/fig02_notes.txt  numbers for text and caption
 
 Rate of a ring = sum of (6-h accumulation x cell area) / sum of cell area / 6 h,
 over every fix and cell of the group: an area-weighted mean rate in mm h-1,
@@ -22,7 +22,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from rocloud_rain.config import ROOT, load_config
+from rocloud_rain.config import ROOT, load_config, out_dirs
 from rocloud_rain.geometry import QUADRANTS
 from rocloud_rain.io import read_flagged_fixes
 from rocloud_rain.selection import quadrant_use
@@ -72,8 +72,8 @@ def profile(rain, area, weight):
 def main() -> None:
     cfg = load_config()
     rc = cfg["rainfall"]
-    out = ROOT / "figures" / "data"
-    out.mkdir(parents=True, exist_ok=True)
+    dirs = out_dirs(cfg)
+    out, notes_dir = dirs["figdata"], dirs["notes"]
     mode, sens = cfg["quadrants"]["main"], cfg["quadrants"]["sensitivity"]
     z, fx, cloud, ok = load(cfg, mode)
     cloud_s = quadrant_use(fx, sens)
@@ -148,7 +148,9 @@ def main() -> None:
         f"\\newcommand{{\\xmaxP}}{{{rc['profile_max_km']:g}}}",
     ]
     (out / "fig02_labels.tex").write_text("\n".join(labels) + "\n", encoding="utf-8")
-    (out / "fig02_notes.txt").write_text("\n".join(notes) + "\n", encoding="utf-8")
+    (notes_dir / "fig02_notes.txt").write_text(
+        "\n".join(notes) + "\n", encoding="utf-8"
+    )
     print("\n".join(notes))
 
 

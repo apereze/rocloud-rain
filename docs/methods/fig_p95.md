@@ -34,7 +34,7 @@ MSWEP V3.16 has straight discontinuities and zonal stripes (merging of its
 sources, mainly over the ocean): jumps of 1.5-4 mm in the P95 at e.g. 93.3 W
 and 15-16 N, present with both wet thresholds and in the wet-window
 frequency. They modulate the counts of (b) along those lines. Check with
-`python scripts/diag_p95.py` (writes figures/diag/, not versioned).
+`python scripts/diag_p95.py` (writes build/diag/, not versioned).
 
 ## Reproduce
 

@@ -3,7 +3,7 @@ import copy
 import numpy as np
 import pytest
 
-from rocloud_rain.config import categorize, check_config, load_config
+from rocloud_rain.config import categorize, check_config, load_config, out_dirs
 
 
 @pytest.fixture(scope="module")
@@ -45,3 +45,14 @@ def test_resolve_paths():
     )
     assert out["rel"] == str(ROOT / "data" / "external" / "rocloud")
     assert out["abs"] == "/mnt/d/x" and out["none"] is None
+
+
+def test_out_dirs(cfg, tmp_path):
+    local = copy.deepcopy(cfg)
+    local["output"] = {
+        "article_dir": str(tmp_path / "a"),
+        "build_dir": str(tmp_path / "b"),
+    }
+    d = out_dirs(local)
+    assert d["notes"] == tmp_path / "a" / "notes" and d["notes"].is_dir()
+    assert d["figdata"] == tmp_path / "b" / "figdata" and d["tex"].is_dir()

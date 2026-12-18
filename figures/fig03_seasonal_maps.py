@@ -3,8 +3,8 @@
     python figures/fig03_seasonal_maps.py
 
 Reads   data/interim/rain_season_grid.npz (step 02), data/processed/fixes.csv
-Writes  figures/fig03.png and figures/fig03.pdf (map: matplotlib + cartopy with
-        the helpers of the draft, rocloud_rain.maps), figures/data/fig03_notes.txt
+Writes  article/v5/fig03.png and fig03.pdf (map: matplotlib + cartopy with
+        the helpers of the draft, rocloud_rain.maps), article/v5/notes/fig03_notes.txt
 
 Rows: May-Jun, Jul-Sep, Oct-Nov. Columns:
   1  6-h mean rain rate (mm h-1) of each 1 degree cell while it is inside the
@@ -24,7 +24,7 @@ import matplotlib.colors as mcolors
 import matplotlib.pyplot as plt
 import numpy as np
 
-from rocloud_rain.config import ROOT, load_config
+from rocloud_rain.config import ROOT, load_config, out_dirs
 from rocloud_rain.io import read_flagged_fixes
 
 LON_EXTENT, LAT_EXTENT = (-130, -60), (5, 35)
@@ -109,8 +109,8 @@ def main() -> None:
     cfg = load_config()
     rc = cfg["rainfall"]
     data_dir = ROOT / cfg["paths"].get("data_dir", "data")
-    out = ROOT / "figures"
-    (out / "data").mkdir(parents=True, exist_ok=True)
+    dirs = out_dirs(cfg)
+    out = dirs["article"]
     step, min_fixes = float(rc["map_bin_deg"]), int(rc["map_min_fixes"])
     edges_lon = np.arange(LON_EXTENT[0], LON_EXTENT[1] + step / 2, step)
     edges_lat = np.arange(LAT_EXTENT[0], LAT_EXTENT[1] + step / 2, step)
@@ -138,7 +138,7 @@ def main() -> None:
             for var, *_ in COLUMNS
         )
         notes.append(f"{name}: fixes {len(sub)}; cells: {stats}")
-    (out / "data" / "fig03_notes.txt").write_text("\n".join(notes) + "\n", "utf-8")
+    (dirs["notes"] / "fig03_notes.txt").write_text("\n".join(notes) + "\n", "utf-8")
     print("\n".join(notes))
     draw(grids, seasons, edges_lon, edges_lat, out)
 

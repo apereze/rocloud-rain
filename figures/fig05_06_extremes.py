@@ -4,13 +4,13 @@
 
 Reads   data/interim/extremes_rings.npz (step 04), data/interim/rain_rings.npz
         (step 02, cells per ring), data/processed/fixes.csv (step 01)
-Writes  figures/data/fig05_sectors_{all,land}.tex   one coloured sector per
+Writes  build/figdata/fig05_sectors_{all,land}.tex   one coloured sector per
             basin, category, quadrant and 200-km ring (drawn by body_fig05.tex)
-        figures/data/fig05_labels_{all,land}.tex    totals and colour bar
-        figures/data/fig06_hist_{all,land}_{NA,EP}.csv  % per 100-km bin and
+        build/figdata/fig05_labels_{all,land}.tex    totals and colour bar
+        build/figdata/fig06_hist_{all,land}_{NA,EP}.csv  % per 100-km bin and
             category (stacked bars)
-        figures/data/fig06_box_{all,land}.tex       box of the distances
-        figures/data/fig05_06_notes.txt             numbers for text, with 95 %
+        build/figdata/fig06_box_{all,land}.tex       box of the distances
+        article/v5/notes/fig05_06_notes.txt  numbers for text, with 95 %
             bootstrap intervals over storms
 
 Extreme event: a MSWEP cell inside the footprint above its P95 (step 04; main
@@ -30,7 +30,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from rocloud_rain.config import ROOT, load_config
+from rocloud_rain.config import ROOT, load_config, out_dirs
 from rocloud_rain.geometry import QUADRANTS
 from rocloud_rain.io import read_flagged_fixes
 from rocloud_rain.selection import quadrant_use
@@ -79,8 +79,8 @@ def main() -> None:
     cfg = load_config()
     ex, st = cfg["extremes"], cfg["statistics"]
     data_dir = ROOT / cfg["paths"].get("data_dir", "data")
-    out = ROOT / "figures" / "data"
-    out.mkdir(parents=True, exist_ok=True)
+    dirs = out_dirs(cfg)
+    out, notes_dir = dirs["figdata"], dirs["notes"]
     rng = np.random.default_rng(st["seed"])
 
     z = np.load(data_dir / "interim" / "extremes_rings.npz")
@@ -238,7 +238,7 @@ def main() -> None:
                 f"  {b} % of footprint cells that are extreme, by 200-km ring: "
                 + ", ".join(f"{x:.2f}" for x in frac)
             )
-    (out / "fig05_06_notes.txt").write_text("\n".join(notes) + "\n", "utf-8")
+    (notes_dir / "fig05_06_notes.txt").write_text("\n".join(notes) + "\n", "utf-8")
     print("\n".join(notes))
 
 

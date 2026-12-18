@@ -3,7 +3,7 @@
 % (right). Data: figures/fig02_profiles.py.
 \documentclass[border=3pt]{standalone}
 \input{style}
-\input{../data/fig02_labels}
+\input{../../build/figdata/fig02_labels}
 
 % #1 file, #2 column, #3 style
 \newcommand{\profile}[3]{%
@@ -24,34 +24,34 @@
 % ---- (a) NA quadrants
 \nextgroupplot[ymax=\ymaxQ, ylabel={6-h mean rain rate (mm\,h\inv)},
   title={\panel{a} North Atlantic, by quadrant}]
-\profile{../data/fig02_quadrants_NA.csv}{RNE}{rr/qNE}
-\profile{../data/fig02_quadrants_NA.csv}{RNW}{rr/qNW}
-\profile{../data/fig02_quadrants_NA.csv}{RSW}{rr/qSW}
-\profile{../data/fig02_quadrants_NA.csv}{RSE}{rr/qSE}
+\profile{../../build/figdata/fig02_quadrants_NA.csv}{RNE}{rr/qNE}
+\profile{../../build/figdata/fig02_quadrants_NA.csv}{RNW}{rr/qNW}
+\profile{../../build/figdata/fig02_quadrants_NA.csv}{RSW}{rr/qSW}
+\profile{../../build/figdata/fig02_quadrants_NA.csv}{RSE}{rr/qSE}
 % ---- (b) EP quadrants, with the legend of the row
 \nextgroupplot[ymax=\ymaxQ, title={\panel{b} Eastern North Pacific, by quadrant},
   legend style={at={(0.98,0.97)}, anchor=north east, fill=white,
     draw=none}, legend columns=1]
-\profile{../data/fig02_quadrants_EP.csv}{RNE}{rr/qNE}
-\profile{../data/fig02_quadrants_EP.csv}{RNW}{rr/qNW}
-\profile{../data/fig02_quadrants_EP.csv}{RSW}{rr/qSW}
-\profile{../data/fig02_quadrants_EP.csv}{RSE}{rr/qSE}
+\profile{../../build/figdata/fig02_quadrants_EP.csv}{RNE}{rr/qNE}
+\profile{../../build/figdata/fig02_quadrants_EP.csv}{RNW}{rr/qNW}
+\profile{../../build/figdata/fig02_quadrants_EP.csv}{RSW}{rr/qSW}
+\profile{../../build/figdata/fig02_quadrants_EP.csv}{RSE}{rr/qSE}
 \legend{RNE, RNW, RSW, RSE}
 % ---- (c) NA categories
 \nextgroupplot[ymax=\ymaxC, ylabel={6-h mean rain rate (mm\,h\inv)},
   title={\panel{c} North Atlantic, by category}]
-\profile{../data/fig02_categories_NA.csv}{TD}{rr/catTD}
-\profile{../data/fig02_categories_NA.csv}{TS}{rr/catTS}
-\profile{../data/fig02_categories_NA.csv}{H12}{rr/catH12}
-\profile{../data/fig02_categories_NA.csv}{H35}{rr/catH35}
+\profile{../../build/figdata/fig02_categories_NA.csv}{TD}{rr/catTD}
+\profile{../../build/figdata/fig02_categories_NA.csv}{TS}{rr/catTS}
+\profile{../../build/figdata/fig02_categories_NA.csv}{H12}{rr/catH12}
+\profile{../../build/figdata/fig02_categories_NA.csv}{H35}{rr/catH35}
 % ---- (d) EP categories, with the legend of the row
 \nextgroupplot[ymax=\ymaxC, title={\panel{d} Eastern North Pacific, by category},
   legend style={at={(0.98,0.97)}, anchor=north east, fill=white,
     draw=none}, legend columns=1]
-\profile{../data/fig02_categories_EP.csv}{TD}{rr/catTD}
-\profile{../data/fig02_categories_EP.csv}{TS}{rr/catTS}
-\profile{../data/fig02_categories_EP.csv}{H12}{rr/catH12}
-\profile{../data/fig02_categories_EP.csv}{H35}{rr/catH35}
+\profile{../../build/figdata/fig02_categories_EP.csv}{TD}{rr/catTD}
+\profile{../../build/figdata/fig02_categories_EP.csv}{TS}{rr/catTS}
+\profile{../../build/figdata/fig02_categories_EP.csv}{H12}{rr/catH12}
+\profile{../../build/figdata/fig02_categories_EP.csv}{H35}{rr/catH35}
 \legend{Tropical depressions, Tropical storms, {Hurricanes, cat.\ 1--2},
   {Hurricanes, cat.\ 3--5}}
 \end{groupplot}
