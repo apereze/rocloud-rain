@@ -9,8 +9,8 @@ numbered workflow, with all parameters in `config/analysis.yaml` and its method
 written in `docs/methods/`. The repository is private until the article is
 submitted.
 
-> **Status:** workflow steps 01-04 and Figures 1-6 done; Figures 7-10 wait for
-> the ERA5 downloads.
+> **Status:** workflow steps 01-04 and Figures 1-6 done; Figure 7 and the code
+> of steps 05-06 and Figures 8-10 ready, waiting for the ERA5 downloads.
 
 ## Data
 
@@ -25,7 +25,8 @@ data/external/
 ├── ibtracs/        IBTrACS.NA.v04r01.nc, IBTrACS.EP.v04r01.nc
 ├── naturalearth/   ne_10m_admin_0_countries.shp (+ .shx .dbf .prj .cpg)
 ├── mswep_6h  ->    folder with mswep_v3_6h_1998.nc ... mswep_v3_6h_2025.nc
-├── era5      ->    folder written by scripts/descargar_era5.py
+├── era5      ->    folder written by scripts/descargar_era5.py (1 degree)
+├── era5_vert025 -> q and omega at 0.25 degree, one folder per region (R1-R4)
 └── glorys    ->    folder with the GLORYS12 mixed layer depth
 ```
 
@@ -56,6 +57,10 @@ python workflow/01_select_fixes.py      # sample of storms and fixes      (secon
 python workflow/02_rain_per_fix.py      # MSWEP rain per fix and ring      (~3 min)
 python workflow/03_p95.py               # P95 of the wet 6-h windows       (~10 min)
 python workflow/04_extremes.py          # extreme cells per fix and ring   (~3 min)
+python scripts/regiones_impacto.py      # regions R1-R4 by land impact (D028)
+python scripts/fechas_era5_regiones.py  # days and areas of the 0.25-degree download
+python workflow/05_environment.py       # ERA5 composites by region (Figs. 8-9)
+python workflow/06_mld.py               # GLORYS pre-storm MLD anomaly (Fig. 10)
 
 bash scripts/hacer_figuras.sh           # every figure -> article/v5/ (~2 min)
 ```
@@ -86,7 +91,9 @@ build/diag/          diagnostics that are not figures of the paper
 | 5 | `figures/fig05_06_extremes.py` | `figures/tex/fig05.tex` | `docs/methods/fig05.md` |
 | 6 | `figures/fig05_06_extremes.py` | `figures/tex/fig06.tex` | `docs/methods/fig06.md` |
 | P95 map | `figures/fig_p95_map.py` | matplotlib + cartopy | `docs/methods/fig_p95.md` |
-| 7-10 | – | – | waiting for ERA5 |
+| 7 | `figures/fig07_trends.py` | matplotlib + cartopy | `docs/methods/fig07.md` |
+| 8, 9 | `figures/fig08_09_environment.py` | matplotlib + cartopy | `docs/methods/fig08_09.md` |
+| 10 | `figures/fig10_mld.py` | matplotlib + cartopy | `docs/methods/fig10.md` |
 
 ## Layout
 

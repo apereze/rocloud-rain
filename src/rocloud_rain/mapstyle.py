@@ -1,0 +1,144 @@
+"""Common map style of the figures, on top of the helpers of the draft.
+
+`setup_map` calls `rocloud_rain.maps.configurar_mapa` (funciones_ape.py of the
+draft) with the sizes used since Fig. 3, so every map of the article has the
+same coastlines, ticks and grid. Without cartopy (tests) it returns a plain
+axis with the same limits.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+CM_TO_IN = 1 / 2.54
+FONT = {"font.family": "DejaVu Sans", "font.size": 7, "axes.linewidth": 0.6}
+
+
+def projection():
+    try:
+        import cartopy.crs as ccrs
+
+        return ccrs.PlateCarree()
+    except ImportError:  # only for tests without cartopy
+        return None
+
+
+def setup_map(ax, proj, lon, lat, xticks, yticks, label_size=6.5) -> None:
+    """Coastlines, borders, grid and ticks of a map panel (lon, lat: extents)."""
+    if proj is None:
+        ax.set_xlim(*lon)
+        ax.set_ylim(*lat)
+        ax.set_aspect("equal")
+        ax.set_xticks(xticks)
+        ax.set_yticks(yticks)
+        ax.tick_params(labelsize=label_size)
+        return
+    from rocloud_rain.maps import configurar_mapa
+
+    configurar_mapa(
+        ax,
+        crs=proj,
+        lon_extent=tuple(lon),
+        lat_extent=(lat[0], lat[1] + 0.01),
+        lon_extent_begin=0,
+        lat_extent_begin=0,
+        linewidth=0.4,
+        tick_width=0.6,
+        tick_size=2,
+        label_size=label_size,
+        grid_spacing=max(1, int(np.diff(xticks[:2])[0]) if len(xticks) > 1 else 5),
+        grid_color="0.6",
+        grid_alpha=0.3,
+        land_color="0.85",
+        lon_tick_spacing=10,
+        lat_tick_spacing=5,
+    )
+    ax.set_xticks(xticks, crs=proj)
+    ax.set_yticks(yticks, crs=proj)
+
+
+def ticks(lo: float, hi: float, step: float) -> list[float]:
+    """Ticks every step inside [lo, hi]."""
+    first = np.ceil(lo / step) * step
+    return list(np.arange(first, hi + 1e-9, step))
+
+
+def panel_letter(ax, letter: str) -> None:
+    """Bold letter in a white box at the upper left, as the maps of the draft."""
+    ax.text(
+        0.015,
+        0.975,
+        letter,
+        transform=ax.transAxes,
+        ha="left",
+        va="top",
+        fontsize=7.5,
+        fontweight="bold",
+        bbox={"boxstyle": "square,pad=0.2", "fc": "w", "ec": "k", "lw": 0.5},
+        zorder=10,
+    )
+
+
+def colorbar_below(fig, ax, mappable, label, ticks=None, dy=0.06, h=0.018):
+    """Horizontal colour bar under a panel (after fig.canvas.draw())."""
+    pos = ax.get_position()
+    cax = fig.add_axes([pos.x0 + 0.1 * pos.width, pos.y0 - dy, 0.8 * pos.width, h])
+    cb = fig.colorbar(mappable, cax=cax, orientation="horizontal", ticks=ticks)
+    cb.set_label(label, fontsize=6.5, labelpad=1)
+    cb.ax.tick_params(labelsize=6, length=2, width=0.5)
+    cb.outline.set_linewidth(0.5)
+    return cb
+
+
+def draw_box(ax, box, proj, color="#1B7837", lw=0.9, ls="--", label=None) -> None:
+    """Outline of a region box [lon0, lon1, lat0, lat1]."""
+    x0, x1, y0, y1 = box
+    kw = {"transform": proj} if proj is not None else {}
+    ax.plot(
+        [x0, x1, x1, x0, x0],
+        [y0, y0, y1, y1, y0],
+        color=color,
+        lw=lw,
+        ls=ls,
+        zorder=7,
+        **kw,
+    )
+    if label:
+        ax.text(
+            x0,
+            y1 + 0.4,
+            label,
+            color=color,
+            fontsize=6,
+            fontweight="bold",
+            ha="left",
+            va="bottom",
+            zorder=8,
+            **kw,
+        )
+
+
+def inset_locator(ax, box, proj, extent=(-130, -60, 5, 35)) -> None:
+    """Small map of the domain at the lower left with the region in red (draft)."""
+    if proj is None:
+        return
+    import cartopy.feature as cfeature
+    from cartopy.mpl.geoaxes import GeoAxes
+    from mpl_toolkits.axes_grid1.inset_locator import inset_axes
+
+    ins = inset_axes(
+        ax,
+        width="30%",
+        height="30%",
+        loc="lower left",
+        bbox_to_anchor=(0.01, 0.01, 1, 1),
+        bbox_transform=ax.transAxes,
+        axes_class=GeoAxes,
+        axes_kwargs={"projection": proj},
+    )
+    ins.set_extent(extent, crs=proj)
+    ins.add_feature(cfeature.LAND, facecolor="0.85", lw=0)
+    ins.add_feature(cfeature.COASTLINE, linewidth=0.25)
+    ins.add_feature(cfeature.BORDERS, linewidth=0.15)
+    draw_box(ins, box, proj, color="#C62828", lw=0.7, ls="-")
+    ins.spines["geo"].set_linewidth(0.4)

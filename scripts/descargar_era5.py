@@ -12,11 +12,17 @@ Grupos de rocloud-rain (Figs 8-10):
   sst   temperatura superficial del mar
   wind  u y v en 850 y 200 hPa: cizalladura en el anillo de 200-800 km
   vert  q y omega en 10 niveles: cortes verticales
+  vert_full  q y omega en 12 niveles (hasta 100 hPa, como el borrador): cortes a
+             0.25 grados solo en las fechas con ciclones de cada región
 
 Requisitos:
   conda install -c conda-forge "cdsapi>=0.7.7" eccodes   # eccodes solo para --validate
   ~/.cdsapirc con url y key (ver https://cds.climate.copernicus.eu/how-to-api)
   licencia aceptada en la página de cada dataset (y de sus medias mensuales)
+
+Solo algunos días (--dates archivo.txt, una fecha AAAA-MM-DD por línea): una
+petición por mes con los días de la lista; así se bajan q y omega a 0.25 grados
+solo en las fechas con ciclones en cada región (scripts/fechas_era5_regiones.py).
 
 Uso (rocloud-rain, todo el dominio a 1 grado, mayo-noviembre 1998-2025):
   python scripts/descargar_era5.py --root /mnt/d/ERA5_rocloud_rain --years 1998 2025 \
@@ -49,6 +55,11 @@ GROUPS = {
         "reanalysis-era5-pressure-levels",
         ["specific_humidity", "vertical_velocity"],
         [1000, 925, 850, 700, 600, 500, 400, 300, 250, 200],
+    ),
+    "vert_full": (
+        "reanalysis-era5-pressure-levels",
+        ["specific_humidity", "vertical_velocity"],
+        [1000, 925, 850, 700, 600, 500, 400, 300, 250, 200, 150, 100],
     ),
 }
 
@@ -84,8 +95,24 @@ def count_grib_messages(path: Path) -> int:
         return eccodes.codes_count_in_file(f)
 
 
+def read_dates(path) -> dict[tuple[int, int], list[str]]:
+    """{(año, mes): [días]} de un archivo con una fecha AAAA-MM-DD por línea."""
+    out: dict[tuple[int, int], set[str]] = {}
+    for line in Path(path).read_text(encoding="utf-8").split():
+        d = dt.date.fromisoformat(line.strip())
+        out.setdefault((d.year, d.month), set()).add(f"{d.day:02d}")
+    return {k: sorted(v) for k, v in sorted(out.items())}
+
+
 def jobs(a):
     """(año, meses, días, horas, destino) de cada petición."""
+    if a.dates:
+        hours = [f"{h:02d}:00" for h in a.hours]
+        for (year, month), days in read_dates(a.dates).items():
+            yield year, [month], days, hours, Path(
+                a.root
+            ) / f"{year:04d}" / f"{month:02d}"
+        return
     months = list(range(a.months[0], a.months[1] + 1))
     for year in range(a.years[0], a.years[1] + 1):
         if a.monthly:  # un archivo por año con los meses pedidos
@@ -156,7 +183,10 @@ def main(a) -> None:
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--root", required=True, help="directorio raíz de salida")
-    p.add_argument("--years", type=int, nargs=2, required=True, metavar=("INI", "FIN"))
+    p.add_argument("--years", type=int, nargs=2, metavar=("INI", "FIN"))
+    p.add_argument(
+        "--dates", help="archivo con fechas AAAA-MM-DD (en lugar de --years)"
+    )
     p.add_argument(
         "--months", type=int, nargs=2, default=[1, 12], metavar=("INI", "FIN")
     )
@@ -175,4 +205,9 @@ if __name__ == "__main__":
     p.add_argument(
         "--dry-run", action="store_true", help="imprimir peticiones sin descargar"
     )
-    main(p.parse_args())
+    args = p.parse_args()
+    if not args.dates and not args.years:
+        p.error("hace falta --years o --dates")
+    if args.dates and args.monthly:
+        p.error("--dates no se combina con --monthly")
+    main(args)

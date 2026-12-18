@@ -246,3 +246,59 @@ rebuilt from data/ with `scripts/hacer_figuras.sh`. Fig. 4: the log version
 (chosen) is now `tex/fig04.tex`; the linear one is `tex/fig04_linear.tex`, an
 extra.
 
+## D025. Regions R1-R4 (2026-12-17; replaced by D028)
+
+One definition for Figs. 7-10: R1 Yucatan Peninsula [-92, -88, 19, 23] (the
+draft comment asks to keep only the peninsula box; the draft used the Gulf +
+peninsula L-shape [-96, -88, 19, 27] minus [-96, -92, 19, 23], and its Figs. 8
+and 10 mapped the whole Gulf), R2 western Caribbean [-82, -74, 17, 21], R3
+eastern Pacific off southern Mexico [-100, -94, 13, 17], R4 central-eastern
+Pacific [-128, -122, 21, 25] (as the draft). Maps: box + 5 degrees.
+
+## D026. Fig. 7: all usable fixes, >= 10 years, false discovery rate (2026-12-17)
+
+Trends of the annual means per 2-degree cell with all usable ROCLOUD fixes of
+the domain, as the draft (the land sample of Figs. 1-6 would leave R4 and the
+open ocean almost empty; it stays as a sensitivity). A cell needs 10 of the 28
+years (the draft: 3, which gave trends from three annual means). Bootstrap
+p-values of the draft (3000 resamples of the pairs) with Benjamini-Hochberg
+FDR control, alpha_FDR = 0.10 (Wilks 2016, doi:10.1175/BAMS-D-15-00267.1):
+with ~300 cells, ~30 would pass p < 0.10 by chance. Bars: 6-h fixes by
+category in each box (the draft said storm frequency).
+
+## D027. Figs. 8-10: pre-storm ocean, annulus shear, 0.25-degree cross sections (2026-12-17)
+
+All usable fixes with the centre in a box, each weighing the same. SST and MLD
+48 h before the fix: the storm cools the surface and deepens the mixed layer,
+so fields at the time of the fix mix cause and effect (the draft took them at
+the time of the fix). Shear and the cross sections at the time of the fix;
+shear also as |mean V200 - mean V850| over the 200-800 km annulus (SHIPS) per
+fix, for the text. q and omega re-downloaded at 0.25 degree and 1000-100 hPa
+(as the draft), only on the days with fixes in each region and in the box
++-6 degrees of longitude (`scripts/fechas_era5_regiones.py`, group vert_full),
+because at 1 degree a +-500 km section has 11 points. MLD anomaly to the
+monthly climatology 1998-2024 (the draft: 1993-2024).
+
+## D028. Regions R1-R4 chosen by land impact, not by trends (2026-12-17)
+
+The draft chose R1-R4 where the trend map showed significant trends. With
+ROCLOUD 3.0.0 and 1998-2025 no cell of Fig. 7 passes the false discovery rate
+in any variable (local p < 0.10 in about the number of cells expected by
+chance; also with 4- and 5-degree cells, by basin and by category), and
+choosing regions by their trend and then testing it there is circular. The
+regions now follow an objective rule tied to the aim of the article (rain that
+reaches land), `scripts/regiones_impacto.py` with `region_rule`: 4 x 4 degree
+coastal boxes (5-50 % land of the selection, so the SST and MLD composites keep
+ocean) ranked by the 6-h fixes of storms whose footprint touches land (time next
+to the coast, which accumulates rain), two per basin without overlap:
+R1 Bay of Campeche [-96, -92, 18, 22] (203 fixes, 41 storms), R2 northwestern
+Caribbean [-86, -82, 15, 19] (180, 41), R3 off Colima-Michoacan [-106, -102,
+15, 19] (505, 130), R4 off Guerrero-Oaxaca [-102, -98, 13, 17] (360, 92).
+Ranking by storms instead of fixes gives the same Pacific boxes; in the
+Atlantic the best boxes are nearly tied (41-44 storms) and it puts the Yucatan
+Channel [-89, -85, 21, 25] second. The draft boxes had 27, 38, 72 and 0 (R4)
+storms touching land. Fig. 7 keeps its design and reports the absence of
+significant trends (D026); the EP-wide rise of A (+2.3e-3/yr, p = 0.004) comes
+from a step between 1998-2002 (~0.50) and 2003-2025 (~0.57), to be checked
+against changes of the satellite input before interpreting it.
+

@@ -23,6 +23,21 @@
 
 ### Added
 
+- Regions R1-R4 by land impact (`scripts/regiones_impacto.py`, `region_rule`,
+  `region_names`, D028) instead of the trend-based boxes of the draft; Fig. 7
+  colour bars of S, A, D at +-10e-3/yr; `--pre-hours` sensitivity of step 06 and
+  Fig. 10.
+
+- Figure 7 (`figures/fig07_trends.py`): trends per 2-degree cell with bootstrap
+  p-values and false discovery rate, bars of fixes by region (D025, D026);
+  `rocloud_rain.stats`.
+- Steps 05 (`workflow/05_environment.py`, ERA5 composites, annulus shear,
+  cross sections) and 06 (`workflow/06_mld.py`, GLORYS pre-storm MLD anomaly)
+  and Figures 8-10 (D027); `rocloud_rain.environment`, `rocloud_rain.era5`,
+  `rocloud_rain.mapstyle`. `scripts/fechas_era5_regiones.py` and `--dates` and
+  the vert_full group in `scripts/descargar_era5.py` for q and omega at 0.25
+  degree.
+
 - Output folders (D024): final figures in `article/v5/` (sensitivity versions in
   `extra/`, numbers in `notes/`), intermediate files in `build/`; `figures/`
   holds only code. `scripts/hacer_figuras.sh` makes every figure;

@@ -15,6 +15,7 @@ land_shapefile: data/external/naturalearth/ne_10m_admin_0_countries.shp
 mswep_6h_dir: data/external/mswep_6h
 # ERA5 downloaded with scripts/descargar_era5.py (link to a data disk)
 era5_dir: data/external/era5
+era5_vert025_dir: data/external/era5_vert025
 # GLORYS12 mixed layer depth (link to a data disk)
 glorys_dir: data/external/glorys
 # outputs of the workflow: interim/ and processed/
