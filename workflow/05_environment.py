@@ -16,8 +16,10 @@ Writes  data/interim/environment_R#.npz    composite maps and cross section
 Fixes: environment.fixes (all usable ROCLOUD fixes) whose centre lies in the
 box of a region. Every fix weighs the same.
 Maps (box + environment.map_buffer_deg): SST environment.pre_storm_hours
-before the fix (the cold wake of the storm itself is left out) and the shear
-|V200 - V850| at the time of the fix.
+before the fix (the cold wake of the storm itself is left out) and the shear at
+the time of the fix: composite shear vector mean(V200 - V850) (shear_u,
+shear_v; its magnitude is drawn) and mean magnitude mean|V200 - V850|
+(shear_mean, larger: it keeps the storm's own circulation and the variability).
 Annulus shear: |mean V200 - mean V850| over 200-800 km of the centre (SHIPS).
 Cross section: q and omega along the parallel of the centre, +-500 km, at the
 time of the fix; omega in hPa per hour (negative = ascent), q in g/kg.
@@ -87,6 +89,8 @@ def maps(cfg, sel, say) -> tuple[dict, pd.DataFrame]:
                 "lon": lon[cs],
                 "sst": MeanField(shape),
                 "shear": MeanField(shape),
+                "du": MeanField(shape),
+                "dv": MeanField(shape),
             }
         a = acc[f.region]
         if s is not None:
@@ -103,6 +107,8 @@ def maps(cfg, sel, say) -> tuple[dict, pd.DataFrame]:
             ul, vl = d["u"][k, il], d["v"][k, il]
             shear = np.hypot(uh - ul, vh - vl)
             a["shear"].add(shear[a["rows"], a["cols"]])
+            a["du"].add((uh - ul)[a["rows"], a["cols"]])
+            a["dv"].add((vh - vl)[a["rows"], a["cols"]])
             wts = annulus_weights(lat, lon, f.lat, f.lon, r0, r1)
             row["shear_annulus"] = annulus_shear(uh, vh, ul, vl, wts)
         rows.append(row)
@@ -194,6 +200,8 @@ def main(argv: list[str]) -> None:
                 sst_n=a["sst"].n,
                 shear_mean=a["shear"].mean(),
                 shear_n=a["shear"].n,
+                shear_u=a["du"].mean(),
+                shear_v=a["dv"].mean(),
             )
             say(
                 f"  {name}: SST from {int(a['sst'].n.max())} fixes, shear from "

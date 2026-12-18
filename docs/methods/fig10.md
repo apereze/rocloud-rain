@@ -46,11 +46,19 @@ Monthly climatology: within a month the MLD drifts (shoaling in early summer,
 deepening in autumn), so the day of the month adds noise. MLD is a proxy of
 the heat available; ocean heat content would be a direct measure.
 
+## Style
+
+Panel labels "(a)"-"(d)" in the titles with the number of fixes; land on top;
+inset in the corner with the least ocean.
+
 ## Sensitivity
 
 `python workflow/06_mld.py --pre-hours 0` and `python figures/fig10_mld.py
 --pre-hours 0`: MLD on the day of the fix, as the draft (to article/v5/extra/).
-If the anomalies grow positive there, the deepening of the draft was the
+Result: on the day of the fix the anomalies are positive (R1 +0.4, R2 +4.2,
+R3 +1.4, R4 +2.1 m), two days before they are not distinguishable from zero;
+the mixed layer deepens by +0.8 to +2.2 m between both days in every region
+(intervals above zero, notes): the positive anomalies of the draft were the
 storms' own mixing.
 
 ## Text to check
@@ -71,7 +79,7 @@ python figures/fig10_mld.py
 ## Caption
 
 Figure 10. Composite anomaly of the mixed layer depth (GLORYS12V1) two days
-before the TCs whose centre lies in (A) R1, (B) R2, (C) R3 and (D) R4, with
+before the TCs whose centre lies in (a) R1, (b) R2, (c) R3 and (d) R4, with
 respect to the monthly climatology 1998-2024 (m). Positive: deeper mixed
 layer. Boxes: regions; insets: location.
 

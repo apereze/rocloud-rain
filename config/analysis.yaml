@@ -120,8 +120,10 @@ trends:                        # Fig. 7 (D026)
   lat: [6.0, 36.0]
   variables: [r_mean, solidity, asymmetry, dispersion]   # panels A-D as the draft
   min_years: 10                # of 28; the draft used 3
-  bootstrap_n: 3000            # resampling of the (year, annual mean) pairs, as the draft
+  permutation_n: 2000          # local test: annual means shuffled among the years (D029)
   alpha_fdr: 0.10              # Benjamini-Hochberg over the cells of each variable (Wilks 2016)
+  field_alpha_local: 0.10      # field significance (Livezey and Chen 1983)
+  field_permutations: 500
 
 environment:                   # Figs. 8-10 (D027)
   fixes: usable
@@ -139,4 +141,4 @@ environment:                   # Figs. 8-10 (D027)
 output:                        # where the figures go (relative to the repository root)
   article_dir: article/v5      # final figures of the manuscript, notes/ with the numbers
   build_dir: build             # tables drawn by pgfplots, LaTeX auxiliaries, diagnostics
-  extra_figures: [fig04_linear, fig05_land, fig06_land]   # -> article_dir/extra/
+  extra_figures: [fig04_linear, fig05_land, fig06_land, fig07_supp]   # -> article_dir/extra/

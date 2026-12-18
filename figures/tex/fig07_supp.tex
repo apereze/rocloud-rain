@@ -1,0 +1,37 @@
+% Supplementary to Figure 7: trend of the storm-mean Rp (one value per storm)
+% by basin and lifetime maximum category, with 95 % intervals resampling
+% storms. Data: figures/fig07_trends.py (build/figdata/fig07_supp.csv).
+\documentclass[border=3pt]{standalone}
+\input{style}
+\input{../../build/figdata/fig07_supp_ticks}
+
+% #1 basin, #2 colour
+\newcommand{\basinrows}[2]{%
+  \addplot[only marks, mark=*, mark size=1.8pt, color=#2,
+    discard if not={basin}{#1},
+    error bars/.cd, x dir=both, x explicit,
+    error bar style={line width=0.8pt, #2}, error mark options={rotate=90,
+      mark size=2pt, #2}]
+    table[x=slope, y=pos, col sep=comma,
+      x error plus expr={\thisrow{ci_high}-\thisrow{slope}},
+      x error minus expr={\thisrow{slope}-\thisrow{ci_low}}]
+    {../../build/figdata/fig07_supp.csv};}
+
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[
+  rr/base,
+  width=\figsingle, height=7.2cm,
+  xmin=-\suppxlim, xmax=\suppxlim, ymin=-0.6, ymax=\suppymax,
+  ytick=\suppyticks, yticklabels/.expand once=\suppylabels,
+  ymajorgrids=false, xmajorgrids,
+  xlabel={Trend of the storm-mean Rp (km\,yr\inv)},
+  axis lines*=box,
+  title={Storm-mean Rp, 1998--2025},
+]
+\addplot[black!60, dashed, line width=0.5pt] coordinates {(0,-0.6) (0,\suppymax)};
+\basinrows{NA}{basinNA}
+\basinrows{EP}{basinEP}
+\end{axis}
+\end{tikzpicture}
+\end{document}

@@ -302,3 +302,41 @@ significant trends (D026); the EP-wide rise of A (+2.3e-3/yr, p = 0.004) comes
 from a step between 1998-2002 (~0.50) and 2003-2025 (~0.57), to be checked
 against changes of the satellite input before interpreting it.
 
+## D029. Fig. 7: permutation test per cell, field significance, storm-level trends (2026-12-18)
+
+The bootstrap of the (year, mean) pairs of the draft is anti-conservative with
+short series: with the draft criteria (>= 3 years, p < 0.10) it flags 57 of 375
+Rp cells with the real years and 51-66 with the years shuffled at random
+(~15 % in both cases, nominal 10 %; 17 % in cells with 3-5 years). Now:
+local p-value by permutation of the annual means among the years (exact size);
+FDR for the crosses (D026); field significance of each map by the count of
+cells with local p < 0.10 against 500 random orders of the years applied to all
+cells at once (Livezey and Chen 1983, doi:10.1175/1520-0493(1983)111<0046:SFSAID>2.0.CO;2),
+which keeps the spatial correlation; and, as supplementary figure
+(fig07_supp, extra/), the trend of the storm-mean Rp by basin and lifetime
+maximum category (one value per storm, 95 % interval resampling storms, FDR
+over the rows). Result: no map is field significant (Rp 16 cells against a
+median of 23 with random years, p = 0.96; S p = 0.12; A 0.95; D 0.99); no row
+of the storm-level trends passes the FDR (smallest p: EP H1-2, 0.029, among 10);
+the data rule out increases larger than about 8 % (NA) and 11 % (EP) of the mean
+storm Rp over 27 years. Consistent with Knaff et al. (2014,
+doi:10.1175/JCLI-D-13-00096.1): no significant trend of IR-based TC size.
+
+## D030. Style of Figs. 7-10 and composite shear vector (2026-12-18)
+
+Panel labels as "(a)", "(b)"... in bold in the titles, lower case and without
+boxes, as Figs. 1-6 and the usual style of the International Journal of
+Climatology (the boxed capitals of the draft go). Maps: land drawn above the
+shading (SST at 1 degree extended under the coast before contouring, only for
+drawing), inset in the corner with the least ocean, meridians 120-80 W in
+Fig. 7, fixed omega levels in the four cross sections, grid lines at the ticks (the
+grid of configurar_mapa starts at the map edge and did not match them), SST
+levels 26.5-30.5 C centred on 28.5 C (the 26-30 C of the draft left the
+29-30 C of every region in two shades). The shear on the maps of
+Figs. 8-9 is the magnitude of the composite shear vector mean(V200 - V850)
+(step 05 keeps both; the mean magnitude, larger, keeps each storm's own
+circulation). Notes add the Spearman correlation of Rp with shear, SST and
+MLD, the Atlantic against the Pacific regions and the MLD deepening between
+the pre-storm day and the day of the fix. Numbers for the discussion:
+`docs/results/figs07_10.md`. Fig. 10 was written as "<region name>.png"
+because a variable was reused; fixed.

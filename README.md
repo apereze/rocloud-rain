@@ -57,6 +57,7 @@ python workflow/01_select_fixes.py      # sample of storms and fixes      (secon
 python workflow/02_rain_per_fix.py      # MSWEP rain per fix and ring      (~3 min)
 python workflow/03_p95.py               # P95 of the wet 6-h windows       (~10 min)
 python workflow/04_extremes.py          # extreme cells per fix and ring   (~3 min)
+python scripts/avance_era5.py           # progress of the ERA5 downloads (--watch 10)
 python scripts/regiones_impacto.py      # regions R1-R4 by land impact (D028)
 python scripts/fechas_era5_regiones.py  # days and areas of the 0.25-degree download
 python workflow/05_environment.py       # ERA5 composites by region (Figs. 8-9)
@@ -75,6 +76,7 @@ Where the outputs go (`output` in `config/analysis.yaml`, none versioned):
 article/v5/          final figures of the manuscript: figNN.pdf (journal), figNN.png (Word)
 article/v5/extra/    sensitivity versions (fig04_linear, fig05_land, fig06_land)
 article/v5/notes/    numbers of each figure for the text and the captions
+docs/results/        numbers chosen for the discussion, with their sources (versioned)
 build/figdata/       tables and .tex fragments drawn by pgfplots
 build/tex/           LaTeX auxiliary files (.aux, .log)
 build/diag/          diagnostics that are not figures of the paper

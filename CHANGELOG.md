@@ -23,6 +23,22 @@
 
 ### Added
 
+- Style of Figs. 7-10 (D030): "(a)" panel titles without boxes, land on top,
+  inset corner chosen from the data, fixed omega levels, composite shear
+  vector; correlations with Rp, Atlantic vs Pacific and MLD deepening in the
+  notes; `docs/results/figs07_10.md` with the numbers for the discussion.
+
+### Fixed
+
+- Fig. 10 was saved with the name of the last region instead of fig10.
+
+- Fig. 7 (D029): permutation test per cell, field significance (Livezey and
+  Chen 1983), storm-level Rp trends with the supplementary figure
+  `tex/fig07_supp.tex`; `permutation_trend`, `ols_trend_p`, `field_test` in
+  `rocloud_rain.stats`.
+
+- `scripts/avance_era5.py`: progress of the ERA5 downloads (files, rate, end, processes, logs).
+
 - Regions R1-R4 by land impact (`scripts/regiones_impacto.py`, `region_rule`,
   `region_names`, D028) instead of the trend-based boxes of the draft; Fig. 7
   colour bars of S, A, D at +-10e-3/yr; `--pre-hours` sensitivity of step 06 and

@@ -76,3 +76,110 @@ def storm_mean_ci(storm, values, n_boot: int, ci: float, rng: np.random.Generato
     boot = (counts @ s_num) / (counts @ s_den)
     lo, hi = np.percentile(boot, [(100 - ci) / 2, 100 - (100 - ci) / 2])
     return float(values.mean()), float(lo), float(hi), int(k)
+
+
+def permutation_trend(
+    years: np.ndarray, values: np.ndarray, n_perm: int, rng: np.random.Generator
+) -> tuple[float, float, float, float]:
+    """OLS trend with an exact-size permutation test.
+
+    The values are shuffled among the years n_perm times; p is two-sided,
+    (1 + #{|b*| >= |b|}) / (1 + n_perm). Unlike the bootstrap of pairs it keeps
+    its nominal false positive rate with short series (10-28 annual means).
+    Returns (slope, p, ci_low, ci_high) with the 95 % OLS (t) interval.
+    """
+    from scipy import stats as st
+
+    x = np.asarray(years, float)
+    y = np.asarray(values, float)
+    n = x.size
+    if n < 3 or np.all(x == x[0]):
+        return np.nan, np.nan, np.nan, np.nan
+    xc = x - x.mean()
+    sxx = (xc**2).sum()
+    b = (xc * (y - y.mean())).sum() / sxx
+    idx = np.argsort(rng.random((n_perm, n)), axis=1)
+    bp = (y[idx] - y.mean()) @ xc / sxx
+    p = (1 + np.sum(np.abs(bp) >= abs(b) - 1e-12)) / (1 + n_perm)
+    resid = y - y.mean() - b * xc
+    se = np.sqrt((resid**2).sum() / (n - 2) / sxx)
+    half = st.t.ppf(0.975, n - 2) * se
+    return float(b), float(p), float(b - half), float(b + half)
+
+
+def ols_trend_p(years: np.ndarray, matrix: np.ndarray, min_years: int) -> np.ndarray:
+    """Two-sided t-test p-value of the OLS trend of every row of matrix[row, year].
+
+    NaN = no data that year; rows with fewer than min_years values give NaN.
+    Vectorised, for the permutations of the field test.
+    """
+    from scipy import stats as st
+
+    ok = np.isfinite(matrix)
+    n = ok.sum(axis=1)
+    x = np.where(ok, years[None, :].astype(float), 0.0)
+    y = np.where(ok, matrix, 0.0)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        mx, my = x.sum(1) / n, y.sum(1) / n
+        sxx = (np.where(ok, x - mx[:, None], 0) ** 2).sum(1)
+        sxy = (np.where(ok, (x - mx[:, None]) * (y - my[:, None]), 0)).sum(1)
+        b = sxy / sxx
+        res = np.where(ok, y - my[:, None] - b[:, None] * (x - mx[:, None]), 0)
+        se = np.sqrt((res**2).sum(1) / (n - 2) / sxx)
+        p = 2 * st.t.sf(np.abs(b / se), n - 2)
+    p[(n < min_years) | ~np.isfinite(p)] = np.nan
+    return p
+
+
+def field_test(
+    years: np.ndarray,
+    matrix: np.ndarray,
+    min_years: int,
+    alpha_local: float,
+    n_perm: int,
+    rng: np.random.Generator,
+) -> tuple[int, np.ndarray, float]:
+    """Field significance of a map of trends (Livezey and Chen 1983).
+
+    Statistic: number of cells with local p < alpha_local. Null distribution:
+    the same random permutation of the years applied to every cell, which
+    keeps the spatial correlation between cells. Returns (observed count,
+    counts under the null, field p-value).
+    """
+    years = np.asarray(years)
+    obs = int(np.nansum(ols_trend_p(years, matrix, min_years) < alpha_local))
+    null = np.array(
+        [
+            np.nansum(
+                ols_trend_p(rng.permutation(years), matrix, min_years) < alpha_local
+            )
+            for _ in range(n_perm)
+        ]
+    )
+    return obs, null, float((1 + np.sum(null >= obs)) / (1 + n_perm))
+
+
+def spearman_storm_ci(storm, x, y, n_boot: int, ci: float, rng: np.random.Generator):
+    """Spearman correlation of per-fix x and y, interval resampling storms.
+
+    Returns (rho, low, high, number of fixes). Pairs with NaN are left out.
+    """
+    from scipy import stats as st
+
+    storm = np.asarray(storm)
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    ok = np.isfinite(x) & np.isfinite(y)
+    storm, x, y = storm[ok], x[ok], y[ok]
+    if x.size < 5:
+        return np.nan, np.nan, np.nan, int(x.size)
+    rho = st.spearmanr(x, y).statistic
+    uniq, codes = np.unique(storm, return_inverse=True)
+    members = [np.flatnonzero(codes == k) for k in range(uniq.size)]
+    boot = []
+    for _ in range(n_boot):
+        idx = np.concatenate(
+            [members[k] for k in rng.integers(0, uniq.size, uniq.size)]
+        )
+        boot.append(st.spearmanr(x[idx], y[idx]).statistic)
+    lo, hi = np.nanpercentile(boot, [(100 - ci) / 2, 100 - (100 - ci) / 2])
+    return float(rho), float(lo), float(hi), int(x.size)

@@ -5,15 +5,24 @@
 Reads   data/processed/fixes.csv (step 01), config/analysis.yaml (trends, regions)
 Writes  article/v5/fig07.png (600 dpi) and fig07.pdf
         build/figdata/fig07_trends.csv     trend, p-value and significance per cell
+        build/figdata/fig07_supp.csv       storm-level Rp trends (supplementary
+                                           figure, figures/tex/fig07_supp.tex)
         article/v5/notes/fig07_notes.txt   numbers for text and caption
 
 Maps A-D (as the draft): trend per 2-degree cell of the annual mean of Rp, S, A
 and D over the fixes in the cell (fixes: trends.fixes, all usable ROCLOUD fixes
 by default). A cell needs trends.min_years years with fixes. Trend: OLS slope of
-the annual means; p-value from 3000 bootstrap resamples of the (year, mean)
-pairs, as the draft; significance: Benjamini-Hochberg false discovery rate over
-the cells of each variable (alpha_FDR 0.10, Wilks 2016), white crosses.
+the annual means; local p-value by permutation (the annual means shuffled among
+the years, trends.permutation_n times); significance: Benjamini-Hochberg false
+discovery rate over the cells of each variable (alpha_FDR 0.10, Wilks 2016),
+white crosses. Field significance of each map (Livezey and Chen 1983): number of
+cells with local p < trends.field_alpha_local against trends.field_permutations
+random orders of the years applied to all cells at once (keeps their spatial
+correlation). The draft used a bootstrap of the (year, mean) pairs, which with
+3-5 years per cell flags about 15 % of the cells even with the years shuffled.
 Bars: number of 6-h fixes by category inside each region box R1-R4.
+Supplementary: trend of the storm-mean Rp by basin and by lifetime maximum
+category (one value per storm, 95 % interval resampling storms).
 Units: Rp km per year; S, A, D 1e-3 per year (they are dimensionless).
 """
 
@@ -30,12 +39,12 @@ from rocloud_rain.mapstyle import (
     CM_TO_IN,
     FONT,
     colorbar_below,
-    panel_letter,
+    panel_title,
     projection,
     setup_map,
     ticks,
 )
-from rocloud_rain.stats import bootstrap_trend, fdr_bh
+from rocloud_rain.stats import fdr_bh, field_test, permutation_trend
 
 # variable: (panel title, colour bar label, scale, limit of the colour bar, class width,
 # tick spacing). Rp as the draft (+-15 km/yr); S, A, D +-10e-3/yr: the 5-95 %
@@ -46,6 +55,12 @@ VARS = {
     "solidity": ("S", "S trend (10$^{-3}$ yr$^{-1}$)", 1e3, 10.0, 1.25, 5.0),
     "asymmetry": ("A", "A trend (10$^{-3}$ yr$^{-1}$)", 1e3, 10.0, 1.25, 5.0),
     "dispersion": ("D", "D trend (10$^{-3}$ yr$^{-1}$)", 1e3, 10.0, 1.25, 5.0),
+}
+MAP_TITLES = {
+    "r_mean": "Mean radius Rp",
+    "solidity": "Solidity S",
+    "asymmetry": "Asymmetry A",
+    "dispersion": "Dispersion D",
 }
 CAT_LABELS = {"TD": "TD", "TS": "TS", "H12": "H1-2", "H35": "H3-5"}
 CAT_COLOURS = {"TD": "#66C2A5", "TS": "#E6F598", "H12": "#FEE08B", "H35": "#F46D43"}
@@ -79,8 +94,8 @@ def cell_trends(df, tr, rng) -> pd.DataFrame:
             years = s.index.get_level_values("year").to_numpy()
             if years.size < int(tr["min_years"]):
                 continue
-            slope, p, lo, hi = bootstrap_trend(
-                years, s.to_numpy(), int(tr["bootstrap_n"]), rng
+            slope, p, lo, hi = permutation_trend(
+                years, s.to_numpy(), int(tr["permutation_n"]), rng
             )
             rows.append(
                 {
@@ -103,6 +118,111 @@ def cell_trends(df, tr, rng) -> pd.DataFrame:
         out.loc[g.index, "sig_fdr"] = sig
         out.loc[g.index, "p_fdr"] = p_fdr
     return out
+
+
+def cell_matrix(df, tr, var) -> tuple[np.ndarray, np.ndarray]:
+    """Annual means of var: matrix[cell, year] (NaN = no fix that year)."""
+    step = float(tr["cell_deg"])
+    d = df[
+        df["lon"].between(*tr["lon"], inclusive="left")
+        & df["lat"].between(*tr["lat"], inclusive="left")
+    ].dropna(subset=[var])
+    cell = np.floor((d["lon"] - tr["lon"][0]) / step).astype(int) * 1000 + np.floor(
+        (d["lat"] - tr["lat"][0]) / step
+    ).astype(int)
+    annual = d.groupby([cell.rename("cell"), d["time"].dt.year.rename("year")])[
+        var
+    ].mean()
+    table = annual.unstack("year")
+    years = np.arange(table.columns.min(), table.columns.max() + 1)
+    return years, table.reindex(columns=years).to_numpy() * VARS[var][2]
+
+
+def field_significance(df, tr, rng) -> dict[str, tuple[int, float, float, float]]:
+    """{var: (cells with local p < alpha, null median, null 95th pct, field p)}."""
+    out = {}
+    for var in tr["variables"]:
+        years, m = cell_matrix(df, tr, var)
+        obs, null, pf = field_test(
+            years,
+            m,
+            int(tr["min_years"]),
+            float(tr["field_alpha_local"]),
+            int(tr["field_permutations"]),
+            rng,
+        )
+        out[var] = (obs, float(np.median(null)), float(np.percentile(null, 95)), pf)
+    return out
+
+
+def storm_trends(df, cats, n_boot, ci, alpha_fdr, rng) -> pd.DataFrame:
+    """Trend of the storm-mean Rp (one value per storm) by basin and category.
+
+    Storms are independent, so they are the unit: OLS of the storm means on
+    the year of the storm, interval resampling storms, permutation p-value.
+    Category: lifetime maximum among the usable fixes.
+    """
+    order = {c: i for i, c in enumerate(cats)}
+    g = df.dropna(subset=["r_mean"]).groupby("storm_id")
+    st = pd.DataFrame(
+        {
+            "year": g["time"].min().dt.year,
+            "basin": g["basin"].first(),
+            "maxcat": g["category"].agg(lambda c: max(c, key=order.get)),
+            "rp": g["r_mean"].mean(),
+        }
+    )
+    rows = []
+    for basin in ("NA", "EP"):
+        for cat in ["all", *cats]:
+            d = st[st["basin"] == basin]
+            if cat != "all":
+                d = d[d["maxcat"] == cat]
+            if len(d) < 10:
+                continue
+            x, y = d["year"].to_numpy(float), d["rp"].to_numpy()
+            slope, p, _, _ = permutation_trend(x, y, 2000, rng)
+            idx = rng.integers(0, len(d), (n_boot, len(d)))
+            xb, yb = x[idx], y[idx]
+            xa = xb - xb.mean(1, keepdims=True)
+            boot = (xa * (yb - yb.mean(1, keepdims=True))).sum(1) / (xa**2).sum(1)
+            lo, hi = np.percentile(boot, [(100 - ci) / 2, 100 - (100 - ci) / 2])
+            rows.append(
+                {
+                    "basin": basin,
+                    "category": cat,
+                    "storms": len(d),
+                    "mean_rp": y.mean(),
+                    "slope": slope,
+                    "ci_low": lo,
+                    "ci_high": hi,
+                    "p": p,
+                }
+            )
+    out = pd.DataFrame(rows)
+    out.insert(0, "pos", np.arange(len(out))[::-1] + (out["basin"] == "NA") * 1.0)
+    out["sig_fdr"], _ = fdr_bh(out["p"].to_numpy(), alpha_fdr)
+    out["label"] = [
+        f"{b} {'all' if c == 'all' else CAT_LABELS[c]} ({n})"
+        for b, c, n in zip(out["basin"], out["category"], out["storms"], strict=True)
+    ]
+    return out
+
+
+def write_supp_ticks(storms: pd.DataFrame, path) -> None:
+    """y ticks and labels of figures/tex/fig07_supp.tex."""
+    pos = ",".join(f"{p:g}" for p in storms["pos"])
+    labels = ",".join("{" + lab + "}" for lab in storms["label"])
+    lo = min(storms["ci_low"].min(), -1.0)
+    hi = max(storms["ci_high"].max(), 1.0)
+    lim = np.ceil(max(-lo, hi) / 2) * 2
+    path.write_text(
+        f"\\newcommand{{\\suppyticks}}{{{pos}}}\n"
+        f"\\newcommand{{\\suppylabels}}{{{labels}}}\n"
+        f"\\newcommand{{\\suppxlim}}{{{lim:g}}}\n"
+        f"\\newcommand{{\\suppymax}}{{{storms['pos'].max() + 0.6:g}}}\n",
+        "utf-8",
+    )
 
 
 def region_counts(df, regions, cats) -> pd.DataFrame:
@@ -132,8 +252,8 @@ def region_trends(df, regions, tr, rng) -> list[str]:
         for var in tr["variables"]:
             label, _, scale, *_ = VARS[var]
             s = inside.dropna(subset=[var]).groupby("year")[var].mean() * scale
-            slope, p, lo, hi = bootstrap_trend(
-                s.index.to_numpy(), s.to_numpy(), int(tr["bootstrap_n"]), rng
+            slope, p, lo, hi = permutation_trend(
+                s.index.to_numpy(), s.to_numpy(), int(tr["permutation_n"]), rng
             )
             parts.append(
                 f"{label} {slope:+.2f} [{lo:+.2f}, {hi:+.2f}] p={p:.3f} ({s.size} yr)"
@@ -146,17 +266,17 @@ def draw(trends, counts, regions, tr, cats, out, names=None) -> None:
     names = names or {}
     proj = projection()
     plt.rcParams.update(FONT)
-    fig = plt.figure(figsize=(17.4 * CM_TO_IN, 16.0 * CM_TO_IN))
+    fig = plt.figure(figsize=(17.4 * CM_TO_IN, 14.0 * CM_TO_IN))
     gs = fig.add_gridspec(
         3,
         4,
-        height_ratios=[1, 1, 0.66],
-        hspace=0.62,
-        wspace=0.28,
-        left=0.06,
+        height_ratios=[1, 1, 0.78],
+        hspace=0.55,
+        wspace=0.30,
+        left=0.07,
         right=0.985,
-        top=0.985,
-        bottom=0.06,
+        top=0.965,
+        bottom=0.05,
     )
     lon, lat = tr["lon"], tr["lat"]
     step = float(tr["cell_deg"])
@@ -175,8 +295,14 @@ def draw(trends, counts, regions, tr, cats, out, names=None) -> None:
         label, cb_label, _, vmax, dv, dt = VARS[var]
         kw = {"projection": proj} if proj is not None else {}
         ax = fig.add_subplot(gs[k // 2, 2 * (k % 2) : 2 * (k % 2) + 2], **kw)
+        # inner meridians only: 60 W at the edge would be cut (as Fig. 3)
         setup_map(
-            ax, proj, lon, lat, ticks(lon[0], lon[1], 20), ticks(lat[0], lat[1], 10)
+            ax,
+            proj,
+            lon,
+            lat,
+            ticks(lon[0] + 1, lon[1] - 1, 20),
+            ticks(lat[0], lat[1], 10),
         )
         g = trends[trends["variable"] == var]
         grid = np.full((ny, nx), np.nan)
@@ -233,7 +359,7 @@ def draw(trends, counts, regions, tr, cats, out, names=None) -> None:
                     zorder=8,
                     **kw,
                 )
-        panel_letter(ax, "ABCD"[k])
+        panel_title(ax, "abcd"[k], MAP_TITLES[var])
         axes.append(ax)
         meshes.append((mesh, cb_label, np.arange(-vmax, vmax + dt / 2, dt)))
 
@@ -255,18 +381,18 @@ def draw(trends, counts, regions, tr, cats, out, names=None) -> None:
             ax.text(xi, v + 0.02 * ytop, f"{v}", ha="center", va="bottom", fontsize=5.5)
         ax.set_xticks(x, [CAT_LABELS[k] for k in cats], fontsize=6)
         ax.set_ylim(0, ytop)
-        title = f"{name}\n{names[name]}" if name in names else name
-        ax.set_title(title, fontsize=6.5, fontweight="bold", pad=2, linespacing=1.1)
+        panel_title(
+            ax, "efgh"[j], f"{name}, {names[name]}" if name in names else name, 6.3
+        )
         ax.tick_params(labelsize=6, length=2, width=0.5)
         ax.grid(axis="y", color="0.85", lw=0.4)
         ax.set_axisbelow(True)
         if j == 0:
             ax.set_ylabel("6-h fixes", fontsize=6.5)
-        panel_letter(ax, "EFGH"[j])
 
     fig.canvas.draw()
     for ax, (mesh, label, t) in zip(axes, meshes, strict=True):
-        colorbar_below(fig, ax, mesh, label, ticks=t, dy=0.045, h=0.012)
+        colorbar_below(fig, ax, mesh, label, ticks=t, dy=0.05, h=0.013)
     fig.savefig(out / "fig07.png", dpi=600)
     fig.savefig(out / "fig07.pdf", dpi=600)
     plt.close(fig)
@@ -292,7 +418,7 @@ def main() -> None:
     notes = [
         f"fixes: {tr['fixes']} ({len(df)} fixes, {df['storm_id'].nunique()} storms, "
         f"{y0}-{y1}); cells of {tr['cell_deg']:g} deg with >= {tr['min_years']} "
-        f"years; bootstrap {tr['bootstrap_n']}; FDR alpha {tr['alpha_fdr']}"
+        f"years; permutation test {tr['permutation_n']}; FDR alpha {tr['alpha_fdr']}"
     ]
     for var, g in trends.groupby("variable", sort=False):
         label, _, scale, *_ = VARS[var]
@@ -306,7 +432,43 @@ def main() -> None:
             f"{(s['slope'] > 0).sum()} positive, {(s['slope'] < 0).sum()} negative; "
             f"median trend {g['slope'].median():+.2f} {unit}"
         )
-    notes.append("trend of the annual mean inside each region (95 % bootstrap CI):")
+    notes.append(
+        f"field significance (Livezey and Chen 1983; local p < "
+        f"{tr['field_alpha_local']}, {tr['field_permutations']} permutations of "
+        "the years):"
+    )
+    for var, (obs, med, p95, pf) in field_significance(df, tr, rng).items():
+        notes.append(
+            f"  {VARS[var][0]}: {obs} cells; random years median {med:.0f}, 95th "
+            f"percentile {p95:.0f}; field p = {pf:.3f}"
+        )
+    st = cfg["statistics"]
+    storms = storm_trends(
+        df,
+        cats,
+        int(st["bootstrap_n"]),
+        float(st["ci_percent"]),
+        float(tr["alpha_fdr"]),
+        rng,
+    )
+    storms.to_csv(dirs["figdata"] / "fig07_supp.csv", index=False, float_format="%.6g")
+    write_supp_ticks(storms, dirs["figdata"] / "fig07_supp_ticks.tex")
+    span = y1 - y0
+    notes.append(
+        "storm-mean Rp trend (km/yr, 95 % CI resampling storms, permutation p); "
+        f"largest increase compatible with the data over {span} years:"
+    )
+    for r in storms.itertuples():
+        notes.append(
+            f"  {r.basin} {r.category}: {r.slope:+.2f} "
+            f"[{r.ci_low:+.2f}, {r.ci_high:+.2f}] p={r.p:.3f} ({r.storms} storms); "
+            f"up to {r.ci_high * span:+.0f} km = "
+            f"{100 * r.ci_high * span / r.mean_rp:+.0f} % of {r.mean_rp:.0f} km"
+            + ("; FDR significant" if r.sig_fdr else "")
+        )
+    notes.append(
+        "trend of the annual mean inside each region (95 % t interval, permutation p):"
+    )
     notes += region_trends(df, regions, tr, rng)
     notes.append("fixes (storms) by category inside each region:")
     for name, g in counts.groupby("region", sort=False):
